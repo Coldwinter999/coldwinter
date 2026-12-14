@@ -27,6 +27,16 @@ const client = new MongoClient(URI, {
 
 let tracksCol, usersCol, sessionsCol;
 
+const ACHIEVEMENTS = [
+  { id: "Newcomer", name: "Newcomer", desc: "Joined winter's vault" },
+  { id: "First Grail", name: "First Grail", desc: "Starred your first unsurfaced track" },
+  { id: "Grail Hunter", name: "Grail Hunter", desc: "Starred 5+ unsurfaced tracks" },
+  { id: "Vault Archivist", name: "Vault Archivist", desc: "Starred 15+ unsurfaced tracks" },
+  { id: "JW3 Collector", name: "JW3 Collector", desc: "Starred 3+ JW3 era grails" },
+  { id: "GB&GR Loyalist", name: "GB&GR Loyalist", desc: "Starred 3+ GB&GR era grails" },
+  { id: "Grail Witness", name: "Grail Witness", desc: "Witnessed a starred Grail surface" },
+];
+
 function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
   const hash = crypto.scryptSync(password, salt, 64).toString("hex");
   return `${salt}:${hash}`;
@@ -47,12 +57,54 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+async function evaluateUserBadges(user) {
+  const grailIds = (user.grails || [])
+    .filter((id) => ObjectId.isValid(id))
+    .map((id) => new ObjectId(id));
+
+  const grailTracks = grailIds.length
+    ? await tracksCol.find({ _id: { $in: grailIds } }).toArray()
+    : [];
+
+  const unlocked = new Set(user.unlockedBadges || ["Newcomer"]);
+  unlocked.add("Newcomer");
+
+  if (grailTracks.length >= 1) unlocked.add("First Grail");
+  if (grailTracks.length >= 5) unlocked.add("Grail Hunter");
+  if (grailTracks.length >= 15) unlocked.add("Vault Archivist");
+
+  const jw3Count = grailTracks.filter((t) => t.era === "JW3").length;
+  const gbgrCount = grailTracks.filter((t) => t.era === "GB&GR").length;
+  if (jw3Count >= 3) unlocked.add("JW3 Collector");
+  if (gbgrCount >= 3) unlocked.add("GB&GR Loyalist");
+
+  if ((user.witnessedCount || 0) >= 1 || (user.alerts || []).length >= 1) {
+    unlocked.add("Grail Witness");
+  }
+
+  const unlockedList = ACHIEVEMENTS.map((a) => a.id).filter((id) => unlocked.has(id));
+  const equippedBadge = unlocked.has(user.badge) ? user.badge : unlockedList[unlockedList.length - 1] || "Newcomer";
+
+  await usersCol.updateOne(
+    { _id: user._id },
+    { $set: { unlockedBadges: unlockedList, badge: equippedBadge } }
+  );
+
+  return {
+    ...user,
+    unlockedBadges: unlockedList,
+    badge: equippedBadge,
+  };
+}
+
 async function getUserFromReq(req) {
   const token = req.headers["x-session-token"];
   if (!token) return null;
   const session = await sessionsCol.findOne({ token });
   if (!session) return null;
-  return usersCol.findOne({ _id: session.userId });
+  const user = await usersCol.findOne({ _id: session.userId });
+  if (!user) return null;
+  return evaluateUserBadges(user);
 }
 
 async function requireUser(req, res, next) {
@@ -66,10 +118,76 @@ function sanitizeUser(u) {
   return {
     username: u.username,
     bio: u.bio || "",
+    badge: u.badge || "Newcomer",
+    unlockedBadges: u.unlockedBadges || ["Newcomer"],
     accent: u.accent || "#a78bfa",
     grails: u.grails || [],
     alerts: u.alerts || [],
   };
+}
+
+function parseSearchSyntax(rawQuery) {
+  const conditions = [];
+  const remaining = [];
+  const tokenRegex = /(\w+):(?:"([^"]+)"|(\S+))/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = tokenRegex.exec(rawQuery)) !== null) {
+    if (match.index > lastIndex) {
+      remaining.push(rawQuery.slice(lastIndex, match.index));
+    }
+    lastIndex = tokenRegex.lastIndex;
+
+    const key = match[1].toLowerCase();
+    const val = (match[2] || match[3] || "").trim();
+    if (!val) continue;
+
+    const safe = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const rx = new RegExp(safe, "i");
+
+    if (key === "era") conditions.push({ era: rx });
+    else if (key === "status") conditions.push({ status: rx });
+    else if (key === "prod" || key === "producer") conditions.push({ producers: rx });
+    else if (key === "loc" || key === "location") conditions.push({ location: rx });
+    else if (key === "session") conditions.push({ session: rx });
+    else if (key === "key") conditions.push({ musicalKey: rx });
+    else if (key === "bpm") {
+      const num = Number(val);
+      if (!Number.isNaN(num)) conditions.push({ bpm: num });
+    } else if (key === "year") {
+      const num = Number(val);
+      if (!Number.isNaN(num)) conditions.push({ year: num });
+    } else if (key === "feat" || key === "features") {
+      conditions.push({ features: rx });
+    } else {
+      remaining.push(match[0]);
+    }
+  }
+
+  if (lastIndex < rawQuery.length) {
+    remaining.push(rawQuery.slice(lastIndex));
+  }
+
+  const text = remaining.join(" ").trim();
+  if (text) {
+    const safe = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const rx = new RegExp(safe, "i");
+    conditions.push({
+      $or: [
+        { title: rx },
+        { alias: rx },
+        { features: rx },
+        { producers: rx },
+        { session: rx },
+        { location: rx },
+        { musicalKey: rx },
+        { era: rx },
+      ],
+    });
+  }
+
+  return conditions;
 }
 
 async function init() {
@@ -87,29 +205,20 @@ async function init() {
   if (count === 0) {
     await tracksCol.insertMany([
       {
-        title: "Wrong Side Of The Bed",
-        alias: "N/A",
-        features: "Juice WRLD",
-        era: "WOD",
-        producers: "Wheezy",
-        session: "WRLD On Drugs Sessions",
-        recordedDate: "Jun 2018",
-        year: 2018,
-        dateAdded: "Dec 2, 2026",
-        status: "Leaked",
-        notes: "Collaborative track recorded during WRLD On Drugs sessions.",
-      },
-      {
         title: "Rental",
         alias: "Cha-Ching",
         features: "Solo",
         era: "JW3",
         producers: "Seezyn",
-        session: "Paramount Recording Studios, LA",
+        session: "JW3 Sessions",
+        location: "Paramount Recording Studios, Los Angeles",
         recordedDate: "Aug 2019",
+        bpm: 138,
+        musicalKey: "G Minor",
+        duration: "3:45",
         year: 2019,
         dateAdded: "Oct 12, 2026",
-        status: "Leaked",
+        status: "Unsurfaced",
         notes: "Samples anime soundtrack; recorded during JW3 sessions.",
       },
       {
@@ -118,8 +227,12 @@ async function init() {
         features: "Solo",
         era: "GB&GR",
         producers: "Nick Mira",
-        session: "Envios Studios, Chicago",
+        session: "GB&GR Sessions",
+        location: "Envios Studios, Chicago",
         recordedDate: "Jun 2017",
+        bpm: 84,
+        musicalKey: "F# Minor",
+        duration: "3:59",
         year: 2017,
         dateAdded: "May 4, 2018",
         status: "Released",
@@ -132,7 +245,11 @@ async function init() {
         era: "GB&GR",
         producers: "Nick Mira",
         session: "2018 Studio Sessions",
+        location: "Los Angeles, CA",
         recordedDate: "Apr 2018",
+        bpm: 130,
+        musicalKey: "C# Minor",
+        duration: "2:54",
         year: 2018,
         dateAdded: "Aug 19, 2026",
         status: "Snippet",
@@ -145,7 +262,11 @@ async function init() {
         era: "GB&GR",
         producers: "Nick Mira",
         session: "2018 Studio Sessions",
+        location: "Los Angeles, CA",
         recordedDate: "May 2018",
+        bpm: 142,
+        musicalKey: "A Minor",
+        duration: "3:12",
         year: 2018,
         dateAdded: "Sep 10, 2026",
         status: "Snippet",
@@ -159,13 +280,13 @@ async function init() {
   });
 }
 
-// --- Auth & Profile Routes ---
+// --- Auth & Public Profile Routes ---
 app.post("/api/auth/signup", async (req, res) => {
   try {
     const username = String(req.body.username || "").trim();
     const password = String(req.body.password || "");
-    if (username.length < 2 || username.length > 24) {
-      return res.status(400).json({ error: "Username must be 2–24 characters." });
+    if (!/^[a-zA-Z0-9_]{2,24}$/.test(username)) {
+      return res.status(400).json({ error: "Username must be 2–24 letters, numbers, or underscores." });
     }
     if (password.length < 4) {
       return res.status(400).json({ error: "Password must be at least 4 characters." });
@@ -180,6 +301,9 @@ app.post("/api/auth/signup", async (req, res) => {
       username,
       usernameLower,
       bio: "",
+      badge: "Newcomer",
+      unlockedBadges: ["Newcomer"],
+      witnessedCount: 0,
       accent: "#a78bfa",
       passwordHash: hashPassword(password),
       grails: [],
@@ -207,10 +331,11 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid username or password." });
     }
 
+    const evaluated = await evaluateUserBadges(user);
     const token = crypto.randomBytes(24).toString("hex");
     await sessionsCol.insertOne({ token, userId: user._id, createdAt: new Date() });
 
-    res.json({ token, user: sanitizeUser(user) });
+    res.json({ token, user: sanitizeUser(evaluated) });
   } catch {
     res.status(500).json({ error: "Login failed" });
   }
@@ -227,16 +352,48 @@ app.post("/api/auth/logout", async (req, res) => {
   res.json({ ok: true });
 });
 
-// Update Profile Settings
+// Public User Profile Endpoint
+app.get("/api/users/public/:username", async (req, res) => {
+  try {
+    const usernameLower = String(req.params.username || "").trim().toLowerCase();
+    const rawUser = await usersCol.findOne({ usernameLower });
+    if (!rawUser) return res.status(404).json({ error: "User not found" });
+
+    const user = await evaluateUserBadges(rawUser);
+    const grailIds = (user.grails || [])
+      .filter((id) => ObjectId.isValid(id))
+      .map((id) => new ObjectId(id));
+
+    const grailTracks = grailIds.length
+      ? await tracksCol.find({ _id: { $in: grailIds } }).toArray()
+      : [];
+
+    res.json({
+      profile: {
+        username: user.username,
+        bio: user.bio || "",
+        badge: user.badge || "Newcomer",
+        unlockedBadges: user.unlockedBadges || ["Newcomer"],
+        accent: user.accent || "#a78bfa",
+        joined: user.createdAt,
+        grails: grailTracks,
+      },
+    });
+  } catch {
+    res.status(500).json({ error: "Failed to load profile" });
+  }
+});
+
+// Update Profile Settings (Only unlocked badges can be equipped)
 app.put("/api/users/profile", requireUser, async (req, res) => {
   try {
-    const { username, bio, accent, newPassword } = req.body;
+    const { username, bio, badge, accent, newPassword } = req.body;
     const update = {};
 
     if (username !== undefined) {
       const cleanName = String(username).trim();
-      if (cleanName.length < 2 || cleanName.length > 24) {
-        return res.status(400).json({ error: "Username must be 2–24 characters." });
+      if (!/^[a-zA-Z0-9_]{2,24}$/.test(cleanName)) {
+        return res.status(400).json({ error: "Username must be 2–24 letters, numbers, or underscores." });
       }
       const lower = cleanName.toLowerCase();
       if (lower !== req.user.usernameLower) {
@@ -248,20 +405,26 @@ app.put("/api/users/profile", requireUser, async (req, res) => {
     }
 
     if (bio !== undefined) update.bio = String(bio).trim().slice(0, 120);
+    if (badge !== undefined) {
+      if (!(req.user.unlockedBadges || ["Newcomer"]).includes(badge)) {
+        return res.status(403).json({ error: "You haven't unlocked that achievement badge yet." });
+      }
+      update.badge = badge;
+    }
     if (accent !== undefined && /^#[0-9a-fA-F]{6}$/.test(accent)) update.accent = accent;
     if (newPassword && String(newPassword).length >= 4) {
       update.passwordHash = hashPassword(String(newPassword));
     }
 
     await usersCol.updateOne({ _id: req.user._id }, { $set: update });
-    const updatedUser = await usersCol.findOne({ _id: req.user._id });
+    const updatedUser = await evaluateUserBadges(await usersCol.findOne({ _id: req.user._id }));
     res.json({ user: sanitizeUser(updatedUser) });
   } catch {
     res.status(500).json({ error: "Failed to update profile" });
   }
 });
 
-// Toggle Personal Grail (for unsurfaced tracks)
+// Toggle Personal Grail & Re-evaluate Achievements
 app.post("/api/users/grails/:trackId", requireUser, async (req, res) => {
   try {
     const { trackId } = req.params;
@@ -285,7 +448,13 @@ app.post("/api/users/grails/:trackId", requireUser, async (req, res) => {
       : [...currentGrails, trackId];
 
     await usersCol.updateOne({ _id: req.user._id }, { $set: { grails: nextGrails } });
-    res.json({ grails: nextGrails });
+    const evaluated = await evaluateUserBadges({ ...req.user, grails: nextGrails });
+
+    res.json({
+      grails: nextGrails,
+      badge: evaluated.badge,
+      unlockedBadges: evaluated.unlockedBadges,
+    });
   } catch {
     res.status(500).json({ error: "Failed to update grails" });
   }
@@ -301,7 +470,7 @@ app.post("/api/users/alerts/clear", requireUser, async (req, res) => {
   }
 });
 
-// --- Track & Leaderboard Routes ---
+// --- Track Routes ---
 app.post("/api/admin/verify", requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
@@ -309,23 +478,16 @@ app.post("/api/admin/verify", requireAdmin, (req, res) => {
 app.get("/api/tracks", async (req, res) => {
   try {
     const { q = "", era = "ALL", status = "ALL" } = req.query;
-    const filter = {};
+    const andConditions = [];
 
-    if (era !== "ALL") filter.era = era;
-    if (status !== "ALL") filter.status = status;
+    if (era !== "ALL") andConditions.push({ era });
+    if (status !== "ALL") andConditions.push({ status });
 
     if (q.trim()) {
-      const safe = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const rx = new RegExp(safe, "i");
-      filter.$or = [
-        { title: rx },
-        { alias: rx },
-        { features: rx },
-        { producers: rx },
-        { session: rx },
-        { era: rx },
-      ];
+      andConditions.push(...parseSearchSyntax(q.trim()));
     }
+
+    const filter = andConditions.length ? { $and: andConditions } : {};
 
     const [tracks, grailCounts] = await Promise.all([
       tracksCol.find(filter).sort({ _id: -1 }).limit(2000).toArray(),
@@ -358,7 +520,11 @@ app.post("/api/tracks", requireAdmin, async (req, res) => {
       era,
       producers,
       session = "",
+      location = "",
       recordedDate = "",
+      bpm = "",
+      musicalKey = "",
+      duration = "",
       year,
       status,
       notes = "",
@@ -381,7 +547,11 @@ app.post("/api/tracks", requireAdmin, async (req, res) => {
       era: String(era).trim(),
       producers: String(producers || "Unknown").trim(),
       session: String(session || "").trim(),
+      location: String(location || "").trim(),
       recordedDate: String(recordedDate || "").trim(),
+      bpm: bpm ? Number(bpm) : null,
+      musicalKey: String(musicalKey || "").trim(),
+      duration: String(duration || "").trim(),
       year: Number(year) || 2019,
       dateAdded: now,
       status: String(status).trim(),
@@ -404,7 +574,23 @@ app.put("/api/tracks/:id", requireAdmin, async (req, res) => {
     const existing = await tracksCol.findOne({ _id: new ObjectId(req.params.id) });
     if (!existing) return res.status(404).json({ error: "Track not found" });
 
-    const { title, alias, features, era, producers, session, recordedDate, year, status, notes } = req.body;
+    const {
+      title,
+      alias,
+      features,
+      era,
+      producers,
+      session,
+      location,
+      recordedDate,
+      bpm,
+      musicalKey,
+      duration,
+      year,
+      status,
+      notes,
+    } = req.body;
+
     const update = {};
     if (title !== undefined) update.title = String(title).trim();
     if (alias !== undefined) update.alias = String(alias || "N/A").trim();
@@ -412,14 +598,18 @@ app.put("/api/tracks/:id", requireAdmin, async (req, res) => {
     if (era !== undefined) update.era = String(era).trim();
     if (producers !== undefined) update.producers = String(producers || "Unknown").trim();
     if (session !== undefined) update.session = String(session || "").trim();
+    if (location !== undefined) update.location = String(location || "").trim();
     if (recordedDate !== undefined) update.recordedDate = String(recordedDate || "").trim();
+    if (bpm !== undefined) update.bpm = bpm ? Number(bpm) : null;
+    if (musicalKey !== undefined) update.musicalKey = String(musicalKey || "").trim();
+    if (duration !== undefined) update.duration = String(duration || "").trim();
     if (year !== undefined) update.year = Number(year) || 2019;
     if (status !== undefined) update.status = String(status).trim();
     if (notes !== undefined) update.notes = String(notes).trim();
 
     await tracksCol.updateOne({ _id: existing._id }, { $set: update });
 
-    // Trigger Grail Alert if an unsurfaced song just became Leaked or Released
+    // Trigger Grail Alert + "Grail Witness" Achievement if an unsurfaced song surfaced
     const wasUnsurfaced = existing.status === "Snippet" || existing.status === "Unsurfaced";
     const nowSurfaced = update.status === "Leaked" || update.status === "Released";
 
@@ -437,6 +627,8 @@ app.put("/api/tracks/:id", requireAdmin, async (req, res) => {
         { grails: trackIdStr },
         {
           $pull: { grails: trackIdStr },
+          $inc: { witnessedCount: 1 },
+          $addToSet: { unlockedBadges: "Grail Witness" },
           $push: { alerts: { $each: [alertObj], $slice: -20 } },
         }
       );
@@ -462,6 +654,10 @@ app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
   } catch {
     res.status(500).json({ error: "Failed to delete track" });
   }
+});
+
+app.get("/u/:username", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 async function shutdown() {
