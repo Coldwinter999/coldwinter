@@ -14,10 +14,19 @@ button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 :focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 
 /* Collapsible Left Sidenav */
-.sidenav{width:240px;background:var(--side);border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:16px 12px;transition:width .2s ease}
+.sidenav{width:240px;background:var(--side);border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:16px 12px;transition:width .2s ease;overflow-y:auto}
 .brand{font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;padding:4px 8px 18px;white-space:nowrap;overflow:hidden}
 .brand-dot{width:10px;height:10px;border-radius:3px;background:var(--violet);box-shadow:0 0 14px var(--violet);flex-shrink:0}
-.nav-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding:0 10px 6px;white-space:nowrap}
+
+/* Sidenav Dropdown Section ("Tracker") */
+.nav-drop-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding:6px 10px;border-radius:8px;white-space:nowrap}
+.nav-drop-btn:hover{color:var(--text);background:var(--panel)}
+.nav-chevron{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;transition:transform .18s ease}
+.nav-drop-btn[aria-expanded="false"] .nav-chevron{transform:rotate(-90deg)}
+.nav-drop-list{padding-top:2px}
+.nav-drop-list[hidden]{display:none!important}
+.nav-divider{height:1px;background:var(--line);margin:10px 8px}
+
 .snav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:1px solid transparent;border-radius:10px;padding:8px 10px;color:var(--dim);margin-bottom:2px;text-align:left;white-space:nowrap;overflow:hidden}
 .snav-btn:hover{background:var(--panel);color:var(--text)}
 .snav-btn[aria-pressed="true"]{background:var(--hover);border-color:var(--line);color:var(--text);font-weight:600}
@@ -29,7 +38,7 @@ button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .alert-badge{background:var(--warn);color:#000;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px}
 
 /* Profile Card in Sidenav */
-.user-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden}
+.user-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden;margin-top:12px}
 .user-profile-link{background:none;border:0;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;flex:1}
 .user-profile-link:hover .uname{color:var(--violet)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--violet);color:#000;font-weight:700;font-size:12px;display:grid;place-items:center;flex-shrink:0}
@@ -44,11 +53,12 @@ button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 /* Collapsed Sidenav State */
 body.nav-collapsed .sidenav{width:64px;padding:16px 8px}
 body.nav-collapsed .brand-text,
-body.nav-collapsed .nav-label,
+body.nav-collapsed .nav-drop-btn,
 body.nav-collapsed .snav-text,
 body.nav-collapsed .snav-count,
 body.nav-collapsed .user-text,
 body.nav-collapsed .user-profile-link{display:none}
+body.nav-collapsed .nav-drop-list{display:block!important}
 body.nav-collapsed .brand{justify-content:center;padding:4px 0 18px}
 body.nav-collapsed .snav-btn{justify-content:center;padding:9px 0}
 body.nav-collapsed .user-box{padding:8px 0;justify-content:center}
@@ -79,8 +89,16 @@ h1{font-size:34px;letter-spacing:-.035em;margin-top:32px}
 h2{font-size:14px;font-weight:600}
 .sub{color:var(--dim);margin:24px 0 10px}
 
-/* Verified Archivist Checkmark */
+/* Credits View Cards */
+.credits-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+.credit-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.credit-role{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--violet)}
+.credit-name{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.credit-desc{font-size:13px;color:var(--dim);line-height:1.5}
+
+/* Verified Archivist Checkmark & Editor Pill */
 .v-check{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--info);color:#000;font-size:10px;font-weight:800;flex-shrink:0}
+.ed-pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(90,169,255,.15);color:var(--info);border:1px solid rgba(90,169,255,.3);margin-left:6px;vertical-align:middle}
 
 /* Public Profile View Card & Stats */
 .pub-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
@@ -236,7 +254,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   .toggle-nav{display:none}
   .wrap{padding-left:16px;padding-right:16px}
   .search{flex:1 1 100%;order:3}
-  .recent,.pub-stats-grid{grid-template-columns:1fr 1fr}
+  .recent,.pub-stats-grid,.credits-grid{grid-template-columns:1fr 1fr}
   .row{grid-template-columns:1fr auto 46px;gap:2px 10px}
   .row .prod,.row .loc,.colhead{display:none}
 }
@@ -253,8 +271,13 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       <span class="brand-text">winter's vault</span>
     </div>
 
-    <div class="nav-label">Vault</div>
-    <div id="tabs">
+    <!-- Tracker Dropdown Section -->
+    <button class="nav-drop-btn" id="trackerDropBtn" aria-expanded="true">
+      <span>Tracker</span>
+      <svg class="nav-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="nav-drop-list" id="tabs">
       <button class="snav-btn" data-nav="ALL" aria-pressed="true" title="All songs">
         <span class="snav-left">
           <svg class="snav-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -319,6 +342,16 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
         <span class="alert-badge" id="alertNavCount">0</span>
       </button>
     </div>
+
+    <div class="nav-divider"></div>
+
+    <!-- Credits Section -->
+    <button class="snav-btn" id="creditsNavBtn" aria-pressed="false" title="Credits">
+      <span class="snav-left">
+        <svg class="snav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span class="snav-text">Credits</span>
+      </span>
+    </button>
   </div>
 
   <!-- User Profile Card (Only Gear SVG opens Settings) -->
@@ -340,6 +373,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
         <kbd>Ctrl K</kbd>
       </div>
       <button class="btn-ghost" id="mobileAuthBtn">Account</button>
+      <button class="btn-ghost" id="editorTrigger" hidden>Editor Panel</button>
       <button class="btn-ghost" id="adminTrigger">Admin</button>
       <button class="btn" id="openAdd" hidden>Add song</button>
     </div>
@@ -400,7 +434,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     </div>
   </main>
 
-  <!-- Public Profile / 404 View -->
+  <!-- Public Profile / 404 / Credits View -->
   <main class="wrap" id="publicProfileMain" hidden></main>
 </div>
 
@@ -419,7 +453,6 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     </div>
     <p class="muted" id="mNotes"></p>
 
-    <!-- Official Streaming & Instrumental Links -->
     <div class="stream-links" id="mStreamLinks" hidden></div>
 
     <dl>
@@ -460,7 +493,6 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       <button type="button" class="btn-ghost" id="copyProfileUrlBtn">Copy Share Link</button>
     </div>
 
-    <!-- Collector Level Progress Bar -->
     <div class="lvl-box">
       <div class="lvl-top">
         <span id="profLvlLabel">Level 1 Collector</span>
@@ -644,13 +676,13 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   </div>
 </dialog>
 
-<!-- Admin Dashboard Drawer -->
+<!-- Admin / Editor Dashboard Drawer -->
 <dialog id="adminModal" class="wide">
   <div class="sheet">
     <div class="head">
       <div>
-        <h2>Vault Admin</h2>
-        <p class="muted" style="font-size:12px">Manage tracks, verify staff/archivists, and trigger Grail alerts</p>
+        <h2 id="panelModalHeading">Vault Admin</h2>
+        <p class="muted" id="panelModalSub" style="font-size:12px">Manage tracks, grant Editor/Archivist roles, and trigger Grail alerts</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="danger" id="lockAdminBtn" style="padding:5px 12px;font-size:12px">Lock</button>
@@ -667,11 +699,11 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     <div class="admin-tabs" id="adminTabs">
       <button class="atab" data-atab="manage" aria-pressed="true">Manage Songs</button>
       <button class="atab" data-atab="quickadd" aria-pressed="false">+ Quick Add</button>
-      <button class="atab" data-atab="staff" aria-pressed="false">Verify Staff / Archivists</button>
+      <button class="atab" data-atab="staff" id="staffTabBtn" aria-pressed="false">Staff &amp; Editors</button>
     </div>
 
     <div id="adminPaneManage">
-      <input type="search" class="admin-search" id="adminSearch" placeholder="Filter songs to edit or delete...">
+      <input type="search" class="admin-search" id="adminSearch" placeholder="Filter songs to edit...">
       <div class="admin-list" id="adminList"></div>
     </div>
 
@@ -715,10 +747,16 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     </div>
 
     <div id="adminPaneStaff" hidden>
-      <p class="muted" style="font-size:12px;margin-bottom:10px">Grant or revoke the Verified Archivist checkmark and Historian badge for trusted contributors:</p>
+      <p class="muted" style="font-size:12px;margin-bottom:8px">1. Grant or revoke <strong>Editor</strong> access (lets trusted users see &amp; use the Editor Panel to add/edit tracks):</p>
+      <form id="editorRoleForm" class="two" style="margin-bottom:18px">
+        <input id="editorUsernameInput" placeholder="Enter exact username" required>
+        <button class="btn" type="submit">Toggle Editor Access</button>
+      </form>
+
+      <p class="muted" style="font-size:12px;margin-bottom:8px">2. Grant or revoke the <strong>Verified Archivist ✓</strong> badge:</p>
       <form id="verifyUserForm" class="two">
         <input id="verifyUsernameInput" placeholder="Enter exact username" required>
-        <button class="btn" type="submit">Toggle Verified Archivist</button>
+        <button class="btn-ghost" type="submit">Toggle Verified Checkmark</button>
       </form>
     </div>
   </div>
@@ -729,7 +767,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   const $ = (id) => document.getElementById(id);
   const shown = new Map(), allCache = new Map();
   let nav = "ALL";
-  let selectedEras = new Set(); // Empty = ALL eras
+  let selectedEras = new Set();
   let selected = null, controller, timer;
   let authMode = "login";
   let selectedAccent = "#a78bfa";
@@ -754,6 +792,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const isUnsurfaced = (t) => t.status === "Snippet" || t.status === "Unsurfaced";
   const isUserGrail = (t) => Boolean(currentUser && currentUser.grails.includes(t._id) && isUnsurfaced(t));
+  const canEdit = () => isAdmin || Boolean(currentUser && currentUser.isEditor);
 
   const SVG_EMPTY = `<svg viewBox="0 0 64 64"><circle cx="28" cy="28" r="18"/><path d="M41 41l13 13"/><path d="M22 28h12" stroke-linecap="round"/></svg>`;
   const SVG_404 = `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="6"/><path d="M22 28l6 6m0-6l-6 6M38 28l6 6m0-6l-6 6M24 42h16" stroke-linecap="round"/></svg>`;
@@ -767,6 +806,33 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     $("list").innerHTML = Array.from({ length: 6 })
       .map(() => `<div class="skel-row"><div class="skel" style="width:70%"></div><div class="skel" style="width:60%"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:75%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:36px"></div></div>`)
       .join("");
+  }
+
+  function syncRoleUI() {
+    isAdmin = Boolean(sessionStorage.getItem("admin_pin"));
+    const isEditor = Boolean(currentUser && currentUser.isEditor);
+    const allowed = isAdmin || isEditor;
+
+    $("openAdd").hidden = !allowed;
+    $("editFromViewBtn").hidden = !allowed;
+    $("deleteBtn").hidden = !isAdmin;
+
+    // Show Editor Panel button only to users granted Editor (when not already unlocked as full Admin)
+    $("editorTrigger").hidden = !(isEditor && !isAdmin);
+    $("editorTrigger").classList.toggle("unlocked", isEditor);
+
+    const trigger = $("adminTrigger");
+    trigger.textContent = isAdmin ? "Admin Panel" : "Admin";
+    trigger.classList.toggle("unlocked", isAdmin);
+
+    // Adjust Dashboard Drawer based on Admin vs Editor
+    $("panelModalHeading").textContent = isAdmin ? "Vault Admin" : "Editor Panel";
+    $("panelModalSub").textContent = isAdmin
+      ? "Manage tracks, grant Editor/Archivist roles, and trigger Grail alerts"
+      : "Add and update track metadata across winter's vault";
+    $("lockAdminBtn").hidden = !isAdmin;
+    $("staffTabBtn").hidden = !isAdmin;
+    if (!isAdmin) $("adminPaneStaff").hidden = true;
   }
 
   function syncUserUI() {
@@ -801,20 +867,15 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       $("alertsNavBtn").hidden = true;
       $("alertBanner").hidden = true;
     }
+    syncRoleUI();
   }
 
-  function syncAdminUI() {
-    isAdmin = Boolean(sessionStorage.getItem("admin_pin"));
-    $("openAdd").hidden = !isAdmin;
-    $("editFromViewBtn").hidden = !isAdmin;
-    $("deleteBtn").hidden = !isAdmin;
-    const trigger = $("adminTrigger");
-    trigger.textContent = isAdmin ? "Admin Panel" : "Admin";
-    trigger.classList.toggle("unlocked", isAdmin);
-  }
-
-  function adminHeaders(extra = {}) {
-    return { ...extra, "x-admin-pin": sessionStorage.getItem("admin_pin") || "" };
+  function writeHeaders(extra = {}) {
+    return {
+      ...extra,
+      "x-admin-pin": sessionStorage.getItem("admin_pin") || "",
+      "x-session-token": localStorage.getItem("vault_token") || "",
+    };
   }
 
   function authHeaders(extra = {}) {
@@ -872,10 +933,64 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     return pathMatch ? decodeURIComponent(pathMatch[1]) : null;
   }
 
+  function openCreditsView() {
+    if (window.location.pathname !== "/") {
+      history.pushState({}, "", "/");
+    }
+    $("vaultMain").hidden = true;
+    const pubMain = $("publicProfileMain");
+    pubMain.hidden = false;
+    $("crumb").textContent = "Credits";
+    $("creditsNavBtn").setAttribute("aria-pressed", "true");
+    $("tabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+
+    pubMain.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <h1>Credits</h1>
+          <p class="lead" style="margin-bottom:0">The people, archivists, and editors behind winter's vault.</p>
+        </div>
+        <button class="btn-ghost" id="backToVaultBtn">Back to Tracker</button>
+      </div>
+
+      <div class="credits-grid">
+        <div class="credit-card">
+          <span class="credit-role">Founder · Lead Developer · Curator</span>
+          <div class="credit-name">
+            <span>winter</span>
+            <span class="v-check" title="Verified Archivist">✓</span>
+          </div>
+          <p class="credit-desc">Created, designed, and maintains winter's vault, the Juice WRLD metadata archive, and community Grail leaderboard.</p>
+          <div style="margin-top:6px">
+            <button class="btn-ghost" id="viewWinterCreditBtn" style="font-size:12px;padding:5px 12px">View @winter's Profile</button>
+          </div>
+        </div>
+
+        <div class="credit-card">
+          <span class="credit-role">Vault Editors &amp; Archivists</span>
+          <div class="credit-name">Community Contributors</div>
+          <p class="credit-desc">Trusted editors and archivists who verify recording locations, studio sessions, engineers, BPMs, musical keys, and snippet dates.</p>
+        </div>
+
+        <div class="credit-card">
+          <span class="credit-role">Legacy &amp; Music</span>
+          <div class="credit-name">Jarad "Juice WRLD" Higgins (999)</div>
+          <p class="credit-desc">Dedicated to preserving the studio history, sessions, and catalog of Juice WRLD. Long Live 999.</p>
+        </div>
+
+        <div class="credit-card">
+          <span class="credit-role">Collectors &amp; Community</span>
+          <div class="credit-name">Vault Members</div>
+          <p class="credit-desc">Every collector voting on Grails, tracking snippets, and keeping the archive alive.</p>
+        </div>
+      </div>`;
+  }
+
   async function openPublicProfile(username, pushUrl = true) {
     if (pushUrl) {
       history.pushState({ profile: username }, "", `/u/${encodeURIComponent(username)}`);
     }
+    $("creditsNavBtn").setAttribute("aria-pressed", "false");
     $("vaultMain").hidden = true;
     const pubMain = $("publicProfileMain");
     pubMain.hidden = false;
@@ -901,6 +1016,9 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       const vBadge = profile.isVerified
         ? `<span class="v-check" data-tip="Verified Vault Archivist">✓</span>`
         : "";
+      const edBadge = profile.isEditor
+        ? `<span class="ed-pill">Editor</span>`
+        : "";
 
       const followBtnHtml = !profile.isSelf
         ? `<button class="${profile.isFollowing ? "btn-ghost" : "btn"}" id="followToggleBtn" data-user="${esc(profile.username)}">${profile.isFollowing ? "Following ✓" : "+ Follow"}</button>`
@@ -912,7 +1030,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
             <div class="pub-avatar" style="background:${esc(profile.accent)}">${esc(profile.username[0].toUpperCase())}</div>
             <div>
               <h2 style="font-size:22px;display:flex;align-items:center;flex-wrap:wrap;gap:4px">
-                ${esc(profile.username)} ${vBadge}
+                ${esc(profile.username)} ${vBadge} ${edBadge}
                 <span class="lvl-pill">Level ${profile.levelInfo?.level || 1}</span>
                 <span class="user-badge">★ ${esc(profile.badge)}</span>
               </h2>
@@ -968,6 +1086,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     if (pushUrl && window.location.pathname !== "/") {
       history.pushState({}, "", "/");
     }
+    $("creditsNavBtn").setAttribute("aria-pressed", "false");
     $("publicProfileMain").hidden = true;
     $("vaultMain").hidden = false;
   }
@@ -1141,7 +1260,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
         </div>
         <div class="admin-item-btns">
           <button class="icon-pill" data-action="edit">Edit</button>
-          <button class="icon-pill del" data-action="delete">Delete</button>
+          ${isAdmin ? `<button class="icon-pill del" data-action="delete">Delete</button>` : ""}
         </div>
       </div>`).join("") || `<div class="empty-state">${SVG_EMPTY}<strong>No matching songs</strong></div>`;
   }
@@ -1185,7 +1304,6 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     $("mAlias").textContent = t.alias && t.alias !== "N/A" ? `Alt title: ${t.alias}` : "";
     $("mNotes").textContent = t.notes || "No session notes added.";
 
-    // Official Streaming & Instrumental Links
     const links = [];
     if (t.spotifyUrl) links.push(`<a class="stream-btn" href="${esc(t.spotifyUrl)}" target="_blank" rel="noopener">Spotify ↗</a>`);
     if (t.appleMusicUrl) links.push(`<a class="stream-btn" href="${esc(t.appleMusicUrl)}" target="_blank" rel="noopener">Apple Music ↗</a>`);
@@ -1295,7 +1413,6 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     $("profXpLabel").textContent = `${lvlInfo.currentLevelXp} / ${lvlInfo.nextLevelXp} XP`;
     $("profLvlBar").style.width = `${lvlInfo.currentLevelXp}%`;
 
-    // Populate Favorite Song selector
     const songOpts = [`<option value="">None selected</option>`];
     Array.from(allCache.values())
       .sort((a, b) => a.title.localeCompare(b.title))
@@ -1369,10 +1486,12 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     try {
       const res = await fetch(url, options);
       if (res.status === 401) {
-        sessionStorage.removeItem("admin_pin");
-        syncAdminUI();
+        if (isAdmin) {
+          sessionStorage.removeItem("admin_pin");
+          syncRoleUI();
+        }
         $("adminModal").close();
-        alert("Session expired or invalid Admin PIN.");
+        alert("Session expired or unauthorized.");
       } else if (!res.ok) {
         alert(`Action failed (error ${res.status}).`);
       }
@@ -1409,9 +1528,25 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
 
     if (e.target.closest("#toggleSidebarBtn")) return toggleSidebar();
     if (e.target.closest("#clearFiltersBtn")) return clearAllFilters();
+
+    // Tracker Sidenav Dropdown Toggle
+    if (e.target.closest("#trackerDropBtn")) {
+      const btn = $("trackerDropBtn");
+      const list = $("tabs");
+      const expanded = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!expanded));
+      list.hidden = expanded;
+      return;
+    }
+
+    // Credits Sidenav Button
+    if (e.target.closest("#creditsNavBtn")) return openCreditsView();
+    if (e.target.closest("#viewWinterCreditBtn")) return openPublicProfile("winter", true);
+
     if (e.target.closest("#backToVaultBtn")) {
       showVaultMain(true);
-      $("crumb").textContent = "All songs";
+      press("tabs", document.querySelector(`[data-nav="${nav}"]`) || document.querySelector('[data-nav="ALL"]'));
+      $("crumb").textContent = $("heading").textContent;
       return;
     }
 
@@ -1422,6 +1557,13 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     }
     if (e.target.closest("#mobileAuthBtn")) {
       return currentUser ? openProfileSettings() : $("authModal").showModal();
+    }
+
+    // Editor Panel Trigger (visible only when granted Editor role)
+    if (e.target.closest("#editorTrigger") && canEdit()) {
+      renderAdminList();
+      $("adminModal").showModal();
+      return;
     }
 
     // Follow / Unfollow button on Public Profile
@@ -1502,9 +1644,9 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       if (adminAction.dataset.action === "edit") {
         $("adminModal").close();
         openSongForm(track);
-      } else if (adminAction.dataset.action === "delete") {
+      } else if (adminAction.dataset.action === "delete" && isAdmin) {
         if (!confirm(`Delete "${track.title}"?`)) return;
-        if (await send(`/api/tracks/${id}`, { method: "DELETE", headers: adminHeaders() })) reload();
+        if (await send(`/api/tracks/${id}`, { method: "DELETE", headers: writeHeaders() })) reload();
       }
       return;
     }
@@ -1543,7 +1685,6 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       return loadList();
     }
 
-    // Multi-Era Selection Chips
     const chip = e.target.closest("[data-era]");
     if (chip) {
       const val = chip.dataset.era;
@@ -1620,12 +1761,26 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     $("profileModal").close();
   });
 
+  $("editorRoleForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = $("editorUsernameInput").value.trim();
+    const res = await fetch("/api/admin/users/editor", {
+      method: "POST",
+      headers: writeHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ username }),
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || "Failed to update editor role.");
+    alert(`${data.username} ${data.isEditor ? "now has Editor Panel access!" : "had Editor access removed."}`);
+    e.target.reset();
+  });
+
   $("verifyUserForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const username = $("verifyUsernameInput").value.trim();
     const res = await fetch("/api/admin/users/verify", {
       method: "POST",
-      headers: adminHeaders({ "Content-Type": "application/json" }),
+      headers: writeHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ username }),
     });
     const data = await res.json();
@@ -1658,7 +1813,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     if (!res.ok) return alert("Wrong Admin PIN.");
 
     sessionStorage.setItem("admin_pin", pin);
-    syncAdminUI();
+    syncRoleUI();
     $("loginModal").close();
     renderAdminList();
     $("adminModal").showModal();
@@ -1666,7 +1821,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
 
   $("lockAdminBtn").addEventListener("click", () => {
     sessionStorage.removeItem("admin_pin");
-    syncAdminUI();
+    syncRoleUI();
     $("adminModal").close();
   });
 
@@ -1677,8 +1832,8 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   });
 
   $("deleteBtn").addEventListener("click", async () => {
-    if (!selected || !confirm("Delete this song?")) return;
-    if (await send(`/api/tracks/${selected}`, { method: "DELETE", headers: adminHeaders() })) {
+    if (!selected || !isAdmin || !confirm("Delete this song?")) return;
+    if (await send(`/api/tracks/${selected}`, { method: "DELETE", headers: writeHeaders() })) {
       $("trackModal").close();
       reload();
     }
@@ -1695,7 +1850,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     const url = editId ? `/api/tracks/${editId}` : "/api/tracks";
     const method = editId ? "PUT" : "POST";
 
-    if (await send(url, { method, headers: adminHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
+    if (await send(url, { method, headers: writeHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
       e.target.reset();
       $("dupWarnAdd").hidden = true;
       $("addModal").close();
@@ -1706,7 +1861,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   $("adminQuickForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const payload = Object.fromEntries(new FormData(e.target));
-    if (await send("/api/tracks", { method: "POST", headers: adminHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
+    if (await send("/api/tracks", { method: "POST", headers: writeHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
       e.target.reset();
       $("dupWarnQuick").hidden = true;
       press("adminTabs", document.querySelector('[data-atab="manage"]'));
@@ -1732,7 +1887,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   });
   $("adminSearch").addEventListener("input", renderAdminList);
 
-  syncAdminUI();
+  syncRoleUI();
   initSession().then(() => {
     reload();
     const requestedProfile = getRequestedProfileUser();
