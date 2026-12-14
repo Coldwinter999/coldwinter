@@ -3,39 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>999 Archive — Every Juice WRLD Song</title>
+  <title>999 Archive — Discography & Session Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-main: #0c0d10;
-      --bg-sidebar: #111216;
-      --bg-topbar: #0e0f13;
-      --surface: #15171e;
-      --surface-hover: #1d202a;
-      --border: #1f222d;
-      --text: #f3f4f6;
-      --muted: #8b92a5;
-      --purple: #7c5dfa;
-      --purple-soft: rgba(124, 93, 250, 0.16);
+      --bg-void: #08080a;
+      --bg-sidebar: #0c0c0f;
+      --bg-surface: #111115;
+      --bg-elevated: #17171d;
+      --bg-hover: #1d1d24;
+      --border: #1e1e24;
+      --border-light: #2a2a33;
+      --text-primary: #f4f4f6;
+      --text-secondary: #9898a6;
+      --text-muted: #5c5c6b;
+      --accent: #7c5dfa;
+      --accent-hover: #6d4cf2;
+      --accent-glow: rgba(124, 93, 250, 0.14);
       --green: #10b981;
       --amber: #f59e0b;
       --blue: #3b82f6;
       --danger: #ef4444;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sleek Dark Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-void); }
+    ::-webkit-scrollbar-thumb { background: #26262e; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #383844; }
 
     body {
-      background: var(--bg-main);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       display: flex;
       min-height: 100vh;
       overflow-x: hidden;
+      font-size: 14px;
     }
 
     /* Sidebar */
     .sidebar {
-      width: 240px;
+      width: 248px;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       display: flex;
@@ -43,127 +61,192 @@
       justify-content: space-between;
       position: fixed;
       inset: 0 auto 0 0;
-      z-index: 20;
-      padding: 1rem 0.75rem;
+      z-index: 30;
+      padding: 1.15rem 0.85rem;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      padding: 0.35rem 0.5rem 1.25rem;
+      gap: 0.7rem;
+      padding: 0.25rem 0.5rem 1.5rem;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
       letter-spacing: -0.02em;
+      color: var(--text-primary);
     }
 
-    .brand-badge {
-      background: var(--purple);
+    .brand-mark {
+      background: linear-gradient(135deg, #8b6eff 0%, #6342eb 100%);
       color: #fff;
-      font-size: 0.75rem;
-      font-weight: 900;
-      padding: 0.25rem 0.45rem;
-      border-radius: 7px;
-    }
-
-    .nav-section { margin-bottom: 1.25rem; }
-    .nav-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 0 0.65rem 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.28rem 0.5rem;
+      border-radius: 6px;
       letter-spacing: 0.03em;
+      box-shadow: 0 2px 10px rgba(124, 93, 250, 0.35);
     }
 
-    .nav-item {
+    .nav-group { margin-bottom: 1.5rem; }
+    .nav-group-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 0.65rem 0.5rem;
+    }
+
+    .nav-btn {
       width: 100%;
       background: transparent;
-      border: none;
-      color: #cbd5e1;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.55rem 0.65rem;
+      padding: 0.52rem 0.65rem;
       border-radius: 8px;
-      font-size: 0.875rem;
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.12s, color 0.12s;
-      text-align: left;
+      transition: all 0.14s ease;
+      margin-bottom: 2px;
     }
 
-    .nav-item:hover { background: var(--surface); color: #fff; }
-    .nav-item.active { background: var(--surface-hover); color: #fff; font-weight: 600; }
-    .nav-item-left { display: flex; align-items: center; gap: 0.6rem; }
-    .nav-chevron { color: var(--muted); font-size: 0.8rem; }
+    .nav-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
 
-    .profile-card {
-      background: var(--surface);
+    .nav-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      fill: none;
+      opacity: 0.8;
+    }
+
+    .nav-btn.active .nav-icon {
+      stroke: var(--accent);
+      opacity: 1;
+    }
+
+    .nav-chevron {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    /* Sidebar Footer Profile */
+    .sidebar-footer {
+      background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0.6rem 0.75rem;
+      padding: 0.65rem 0.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .profile-info { display: flex; align-items: center; gap: 0.6rem; }
-    .avatar {
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .user-avatar {
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--purple), #3b82f6);
+      background: #1c1c24;
+      border: 1px solid var(--border-light);
       display: grid;
       place-items: center;
-      font-weight: 800;
-      font-size: 0.75rem;
-    }
-    .profile-name { font-size: 0.82rem; font-weight: 700; }
-    .profile-sub { font-size: 0.7rem; color: var(--muted); }
-    .streak-pill {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--amber);
-      font-size: 0.72rem;
       font-weight: 700;
-      padding: 0.2rem 0.45rem;
-      border-radius: 6px;
+      font-size: 0.78rem;
+      color: var(--text-primary);
     }
 
-    /* Main Area */
-    .main {
-      margin-left: 240px;
+    .user-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .user-role {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .badge-999 {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 0.2rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      margin-left: 248px;
       flex: 1;
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
 
-    /* Topbar */
+    /* Sticky Glass Topbar */
     .topbar {
-      height: 58px;
-      background: var(--bg-topbar);
+      height: 60px;
+      background: rgba(8, 8, 10, 0.82);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 1.5rem;
+      padding: 0 2rem;
       position: sticky;
       top: 0;
-      z-index: 15;
+      z-index: 20;
       gap: 1rem;
     }
 
-    .breadcrumb {
+    .crumb-bar {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      font-size: 0.875rem;
+      gap: 0.75rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      color: var(--text);
+      color: var(--text-primary);
     }
-    .breadcrumb span { color: var(--muted); }
 
-    .search-box {
+    .crumb-arrows {
+      display: flex;
+      gap: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    /* Global Search Bar */
+    .global-search {
       flex: 1;
       max-width: 440px;
       position: relative;
@@ -171,241 +254,289 @@
       align-items: center;
     }
 
-    .search-box input {
+    .global-search input {
       width: 100%;
-      background: var(--surface);
+      background: var(--bg-surface);
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.48rem 3.5rem 0.48rem 2.1rem;
-      border-radius: 9px;
-      font-size: 0.85rem;
+      color: var(--text-primary);
+      padding: 0.5rem 3.5rem 0.5rem 2.25rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
       outline: none;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .search-box input:focus { border-color: var(--purple); }
-    .search-icon {
+
+    .global-search input::placeholder { color: var(--text-muted); }
+    .global-search input:focus {
+      background: var(--bg-elevated);
+      border-color: var(--border-light);
+    }
+
+    .search-svg {
       position: absolute;
       left: 0.75rem;
-      color: var(--muted);
-      font-size: 0.85rem;
-      pointer-events: none;
-    }
-    .kbd-hint {
-      position: absolute;
-      right: 0.65rem;
-      background: #1e212b;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.7rem;
-      padding: 0.12rem 0.4rem;
-      border-radius: 5px;
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      fill: none;
       pointer-events: none;
     }
 
-    .topbar-right {
+    .shortcut-pill {
+      position: absolute;
+      right: 0.6rem;
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .topbar-actions {
       display: flex;
       align-items: center;
       gap: 0.75rem;
     }
 
-    .live-count {
+    .live-pill {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      background: var(--surface);
+      gap: 0.45rem;
+      background: var(--bg-surface);
       border: 1px solid var(--border);
-      padding: 0.35rem 0.7rem;
+      padding: 0.38rem 0.75rem;
       border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
     }
-    .dot {
-      width: 7px;
-      height: 7px;
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--green);
+      box-shadow: 0 0 8px var(--green);
     }
 
-    .btn-add {
-      background: var(--purple);
+    .btn-primary {
+      background: var(--accent);
       color: #fff;
       border: none;
-      padding: 0.45rem 0.85rem;
+      padding: 0.45rem 0.9rem;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-family: inherit;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s;
     }
-    .btn-add:hover { opacity: 0.92; }
+    .btn-primary:hover { background: var(--accent-hover); }
 
-    /* Content Container */
-    .content {
-      max-width: 1120px;
+    /* Page Container */
+    .container {
+      max-width: 1140px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.75rem 1.75rem 3rem;
+      padding: 2rem 2rem 4rem;
     }
 
-    .page-meta {
+    .meta-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.75rem;
+      color: var(--text-muted);
       margin-bottom: 0.5rem;
     }
 
-    .hero-title {
-      font-size: 2.15rem;
+    .page-title {
+      font-size: 2.1rem;
       font-weight: 800;
       letter-spacing: -0.03em;
+      color: var(--text-primary);
       margin-bottom: 0.45rem;
     }
 
-    .hero-sub {
-      color: var(--muted);
-      font-size: 0.92rem;
-      max-width: 580px;
-      line-height: 1.5;
-      margin-bottom: 1.65rem;
+    .page-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      max-width: 560px;
+      line-height: 1.55;
+      margin-bottom: 1.75rem;
     }
 
-    /* Featured Gradient Spotlight Banner */
-    .spotlight-card {
-      background: linear-gradient(125deg, #162447 0%, #141b2d 45%, #11131a 100%);
-      border: 1px solid #232b42;
-      border-radius: 16px;
+    /* Sleek Dark Showcase Card */
+    .showcase {
+      background: linear-gradient(135deg, #131520 0%, #0e0f14 55%, #0c0c0f 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 1.35rem;
       display: grid;
       grid-template-columns: 1.45fr 1fr;
       gap: 1.5rem;
       margin-bottom: 2rem;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
     }
 
-    .spotlight-main {
+    .showcase::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: -60px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(124, 93, 250, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .showcase-left {
       display: flex;
       align-items: center;
       gap: 1.35rem;
+      position: relative;
+      z-index: 1;
     }
 
-    .cover-art {
-      width: 155px;
-      height: 155px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 30% 30%, #4f46e5, #1e1b4b 75%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .artwork-box {
+      width: 148px;
+      height: 148px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #1b1d2b 0%, #101118 100%);
+      border: 1px solid var(--border-light);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 0.85rem;
       flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
     }
 
-    .cover-art-top {
+    .artwork-era {
       font-size: 0.65rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.75);
+      color: var(--accent);
       text-transform: uppercase;
     }
 
-    .cover-art-title {
-      font-size: 1rem;
-      font-weight: 900;
-      line-height: 1.15;
-      color: #fff;
+    .artwork-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .spotlight-info-date {
-      font-size: 0.78rem;
-      color: #93c5fd;
+    .showcase-kicker {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
       margin-bottom: 0.35rem;
     }
 
-    .spotlight-track-title {
-      font-size: 1.55rem;
+    .showcase-heading {
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
       margin-bottom: 0.85rem;
       cursor: pointer;
+      transition: color 0.12s;
     }
-    .spotlight-track-title:hover { text-decoration: underline; }
+    .showcase-heading:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 
-    .spotlight-badges {
+    .tag-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
     }
 
-    .pill-era {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+    .tag-era {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
 
-    .pill-status {
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
+    .tag-status {
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
     }
-    .status-Leaked { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .status-Released { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .status-Snippet { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .st-Leaked { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .st-Released { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .st-Snippet { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); }
 
-    /* Also New Right Panel */
-    .also-new {
-      border-left: 1px solid rgba(255, 255, 255, 0.07);
+    /* Right Feed Inside Showcase */
+    .showcase-right {
+      border-left: 1px solid var(--border);
       padding-left: 1.35rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
-    .also-new-header {
-      font-size: 0.78rem;
+    .feed-label {
+      font-size: 0.75rem;
       font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 0.65rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
     }
 
-    .also-new-item {
+    .feed-row {
       display: flex;
       align-items: center;
       gap: 0.7rem;
-      padding: 0.4rem 0.5rem;
+      padding: 0.42rem 0.5rem;
       border-radius: 8px;
       cursor: pointer;
       transition: background 0.12s;
     }
-    .also-new-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .feed-row:hover { background: var(--bg-elevated); }
 
-    .mini-thumb {
-      width: 34px;
-      height: 34px;
+    .feed-badge {
+      width: 32px;
+      height: 32px;
       border-radius: 6px;
-      background: linear-gradient(135deg, #312e81, #1e293b);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-light);
       display: grid;
       place-items: center;
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #c7d2fe;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-secondary);
       flex-shrink: 0;
     }
 
-    .also-new-title { font-size: 0.84rem; font-weight: 700; color: #f8fafc; }
-    .also-new-date { font-size: 0.72rem; color: var(--muted); }
+    .feed-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
 
-    /* Era Filter Pills + Catalog Table */
-    .filter-bar {
+    .feed-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Era Filter Pills */
+    .filter-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -414,220 +545,343 @@
       margin-bottom: 1rem;
     }
 
-    .era-chips {
+    .pill-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
-    .chip {
-      background: var(--surface);
+    .era-pill {
+      background: var(--bg-surface);
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
+      color: var(--text-secondary);
+      padding: 0.36rem 0.75rem;
+      border-radius: 7px;
+      font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.12s;
     }
-    .chip:hover { color: #fff; border-color: #363b4e; }
-    .chip.active { background: var(--purple-soft); border-color: var(--purple); color: #fff; }
+    .era-pill:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .era-pill.active {
+      background: var(--bg-elevated);
+      border-color: var(--accent);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
 
-    .table-wrap {
-      background: var(--surface);
+    /* Catalog Data Table */
+    .catalog-card {
+      background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow-x: auto;
     }
 
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
     th {
-      background: #101218;
-      color: var(--muted);
-      font-size: 0.72rem;
+      background: #0d0d11;
+      color: var(--text-muted);
+      font-size: 0.7rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.8rem 1rem;
+      letter-spacing: 0.06em;
+      padding: 0.85rem 1.15rem;
       border-bottom: 1px solid var(--border);
     }
-    td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); }
-    tbody tr { cursor: pointer; transition: background 0.1s; }
-    tbody tr:hover { background: var(--surface-hover); }
+
+    td {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    tbody tr:hover { background: var(--bg-hover); }
     tbody tr:last-child td { border-bottom: none; }
+
+    .song-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .grail-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 0.12rem 0.42rem;
+      border-radius: 4px;
+    }
 
     /* Modals */
     dialog {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
       padding: 1.5rem;
       max-width: 480px;
       width: 92%;
       margin: auto;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+    }
 
-    .modal-header {
+    .modal-top {
       display: flex;
       justify-content: space-between;
       align-items: start;
       margin-bottom: 1rem;
     }
-    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.35rem; cursor: pointer; }
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; font-size: 0.85rem; }
-    .meta-item span { display: block; color: var(--muted); font-size: 0.72rem; }
-    .form-grid { display: grid; gap: 0.75rem; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .form-grid input, .form-grid select, .form-grid textarea {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.6rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      width: 100%;
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
     }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 0.45rem 0.85rem;
+    .modal-close:hover { color: var(--text-primary); }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-box span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .detail-box strong {
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+
+    .modal-form {
+      display: grid;
+      gap: 0.8rem;
+    }
+    .modal-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal-form input,
+    .modal-form select,
+    .modal-form textarea {
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 0.6rem 0.8rem;
       border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      width: 100%;
+      outline: none;
+    }
+    .modal-form input:focus,
+    .modal-form select:focus,
+    .modal-form textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      padding: 0.45rem 0.85rem;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-delete:hover { background: rgba(239, 68, 68, 0.2); }
 
-    @media (max-width: 920px) {
-      .spotlight-card { grid-template-columns: 1fr; }
-      .also-new { border-left: none; border-top: 1px solid rgba(255,255,255,0.07); padding-left: 0; padding-top: 1rem; }
+    @media (max-width: 940px) {
+      .showcase { grid-template-columns: 1fr; }
+      .showcase-right { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 1rem; }
     }
-    @media (max-width: 720px) {
+    @media (max-width: 740px) {
       .sidebar { display: none; }
-      .main { margin-left: 0; }
-      .spotlight-main { flex-direction: column; align-items: flex-start; }
+      .workspace { margin-left: 0; }
+      .topbar { padding: 0 1rem; }
+      .container { padding: 1.5rem 1rem 3rem; }
+      .showcase-left { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
-  <!-- Left Navigation Sidebar -->
+  <!-- Sidebar -->
   <aside class="sidebar">
     <div>
       <div class="brand">
-        <span class="brand-badge">999</span>
-        <span>juicewrld.archive</span>
+        <span class="brand-mark">999</span>
+        <span>archive.io</span>
       </div>
 
-      <div class="nav-section">
-        <div class="nav-label">Archive</div>
-        <button class="nav-item active" data-nav="ALL">
-          <span class="nav-item-left">☰ Tracker</span>
-          <span class="nav-chevron">›</span>
+      <div class="nav-group">
+        <div class="nav-group-label">Archive</div>
+
+        <button class="nav-btn active" data-nav="ALL">
+          <span class="nav-btn-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Tracker
+          </span>
+          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
-        <button class="nav-item" data-nav="Released">
-          <span class="nav-item-left">💿 Discography</span>
-          <span class="nav-chevron">›</span>
+
+        <button class="nav-btn" data-nav="Released">
+          <span class="nav-btn-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+            Discography
+          </span>
+          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
-        <button class="nav-item" data-nav="Snippet">
-          <span class="nav-item-left">🎙️ Snippets</span>
-          <span class="nav-chevron">›</span>
+
+        <button class="nav-btn" data-nav="Leaked">
+          <span class="nav-btn-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Leaks
+          </span>
+          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
-        <button class="nav-item" data-nav="GRAILS">
-          <span class="nav-item-left">🏆 Grails</span>
+
+        <button class="nav-btn" data-nav="Snippet">
+          <span class="nav-btn-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            Snippets
+          </span>
+          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
-        <button class="nav-item" data-nav="Leaked">
-          <span class="nav-item-left">⚡ Leaks</span>
+
+        <button class="nav-btn" data-nav="GRAILS">
+          <span class="nav-btn-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Grails
+          </span>
         </button>
       </div>
     </div>
 
-    <div class="profile-card">
-      <div class="profile-info">
-        <div class="avatar">W</div>
+    <div class="sidebar-footer">
+      <div class="user-meta">
+        <div class="user-avatar">W</div>
         <div>
-          <div class="profile-name">winter</div>
-          <div class="profile-sub">Archive Admin</div>
+          <div class="user-name">winter</div>
+          <div class="user-role">Private Archive</div>
         </div>
       </div>
-      <div class="streak-pill">999</div>
+      <span class="badge-999">999</span>
     </div>
   </aside>
 
   <!-- Main Workspace -->
-  <div class="main">
+  <div class="workspace">
     <header class="topbar">
-      <div class="breadcrumb">
-        <span>‹ &nbsp; ›</span>
-        <strong id="pageBreadcrumb">Home</strong>
+      <div class="crumb-bar">
+        <div class="crumb-arrows">
+          <span>‹</span>
+          <span>›</span>
+        </div>
+        <span id="pageBreadcrumb">Home</span>
       </div>
 
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
+      <div class="global-search">
+        <svg class="search-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         <input type="search" id="searchInput" placeholder="Search songs, producers, eras..." autocomplete="off" />
-        <span class="kbd-hint">Ctrl K</span>
+        <span class="shortcut-pill">Ctrl K</span>
       </div>
 
-      <div class="topbar-right">
-        <div class="live-count">
-          <span class="dot"></span>
+      <div class="topbar-actions">
+        <div class="live-pill">
+          <span class="status-dot"></span>
           <span id="totalCount">0</span>
         </div>
-        <button class="btn-add" id="openAddBtn">+ Add Song</button>
+        <button class="btn-primary" id="openAddBtn">+ Add Song</button>
       </div>
     </header>
 
-    <main class="content">
-      <div class="page-meta">
-        <span id="updatedDate">Updated Dec 14, 2026</span>
-        <span id="viewCounter">Archive Database</span>
+    <main class="container">
+      <div class="meta-strip">
+        <span id="updatedDate">Updated Dec 2026</span>
+        <span>MongoDB Synced</span>
       </div>
 
-      <h1 class="hero-title" id="heroHeading">Every Juice WRLD song</h1>
-      <p class="hero-sub">
-        Every released song, leak, studio session and snippet, indexed with eras, producers, and session metadata.
+      <h1 class="page-title" id="heroHeading">Every Juice WRLD song</h1>
+      <p class="page-desc">
+        Every released track, leak, studio session and snippet—organized by era, producers, and recording metadata.
       </p>
 
-      <!-- Featured Spotlight Card -->
-      <section class="spotlight-card" id="spotlightSection">
-        <div class="spotlight-main">
-          <div class="cover-art">
-            <div class="cover-art-top" id="spotEraArt">999 ARCHIVE</div>
-            <div class="cover-art-title" id="spotCoverTitle">LOADING...</div>
+      <!-- Showcase Banner -->
+      <section class="showcase">
+        <div class="showcase-left">
+          <div class="artwork-box">
+            <div class="artwork-era" id="spotEraArt">999 ARCHIVE</div>
+            <div class="artwork-title" id="spotCoverTitle">LOADING...</div>
           </div>
           <div>
-            <div class="spotlight-info-date" id="spotDate">Newest entry</div>
-            <h2 class="spotlight-track-title" id="spotTitle">—</h2>
-            <div class="spotlight-badges">
-              <span class="pill-era" id="spotEra">—</span>
-              <span class="pill-status" id="spotStatus">—</span>
+            <div class="showcase-kicker" id="spotDate">Latest entry</div>
+            <h2 class="showcase-heading" id="spotTitle">—</h2>
+            <div class="tag-row">
+              <span class="tag-era" id="spotEra">—</span>
+              <span class="tag-status" id="spotStatus">—</span>
             </div>
           </div>
         </div>
 
-        <div class="also-new">
-          <div class="also-new-header">Also new</div>
+        <div class="showcase-right">
+          <div class="feed-label">Also new</div>
           <div id="alsoNewList"></div>
         </div>
       </section>
 
-      <!-- Era Filter Chips -->
-      <div class="filter-bar">
-        <div class="era-chips" id="eraChips">
-          <button class="chip active" data-era="ALL">All Eras</button>
-          <button class="chip" data-era="GB&GR">GB&GR</button>
-          <button class="chip" data-era="WOD">WRLD On Drugs</button>
-          <button class="chip" data-era="DRFL">DRFL</button>
-          <button class="chip" data-era="JW3">JW3 / Outsiders</button>
-          <button class="chip" data-era="LND">Legends Never Die</button>
-          <button class="chip" data-era="FD">Fighting Demons</button>
-          <button class="chip" data-era="TPNE">TPNE</button>
+      <!-- Era Filter Pills -->
+      <div class="filter-strip">
+        <div class="pill-group" id="eraChips">
+          <button class="era-pill active" data-era="ALL">All Eras</button>
+          <button class="era-pill" data-era="GB&GR">GB&GR</button>
+          <button class="era-pill" data-era="WOD">WRLD On Drugs</button>
+          <button class="era-pill" data-era="DRFL">DRFL</button>
+          <button class="era-pill" data-era="JW3">JW3 / Outsiders</button>
+          <button class="era-pill" data-era="LND">Legends Never Die</button>
+          <button class="era-pill" data-era="FD">Fighting Demons</button>
+          <button class="era-pill" data-era="TPNE">TPNE</button>
         </div>
       </div>
 
-      <!-- Track List Table -->
-      <div class="table-wrap">
+      <!-- Track Table -->
+      <div class="catalog-card">
         <table>
           <thead>
             <tr>
@@ -644,37 +898,37 @@
     </main>
   </div>
 
-  <!-- Track Details Modal -->
+  <!-- Track Detail Modal -->
   <dialog id="trackModal">
-    <div class="modal-header">
+    <div class="modal-top">
       <div>
-        <h2 id="modalTitle" style="font-size: 1.2rem;"></h2>
-        <p id="modalAlias" style="color: var(--muted); font-size: 0.82rem;"></p>
+        <h2 id="modalTitle" style="font-size: 1.15rem; font-weight: 700;"></h2>
+        <p id="modalAlias" style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 2px;"></p>
       </div>
-      <button class="close-btn" data-close="trackModal">&times;</button>
+      <button class="modal-close" data-close="trackModal">&times;</button>
     </div>
-    <p id="modalNotes" style="font-size: 0.88rem; color: #cbd5e1;"></p>
-    <div class="meta-grid">
-      <div class="meta-item"><span>Era</span><strong id="modalEra"></strong></div>
-      <div class="meta-item"><span>Status</span><strong id="modalStatus"></strong></div>
-      <div class="meta-item"><span>Producer(s)</span><strong id="modalProducers"></strong></div>
-      <div class="meta-item"><span>Recorded</span><strong id="modalYear"></strong></div>
+    <p id="modalNotes" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;"></p>
+    <div class="detail-grid">
+      <div class="detail-box"><span>Era</span><strong id="modalEra"></strong></div>
+      <div class="detail-box"><span>Status</span><strong id="modalStatus"></strong></div>
+      <div class="detail-box"><span>Producer(s)</span><strong id="modalProducers"></strong></div>
+      <div class="detail-box"><span>Year</span><strong id="modalYear"></strong></div>
     </div>
     <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
-      <button class="btn-danger" id="deleteTrackBtn">Delete Song</button>
+      <button class="btn-delete" id="deleteTrackBtn">Delete Song</button>
     </div>
   </dialog>
 
-  <!-- Add Track Modal -->
+  <!-- Add Song Modal -->
   <dialog id="addModal">
-    <div class="modal-header">
-      <h2 style="font-size: 1.15rem;">Add Song to Archive</h2>
-      <button class="close-btn" data-close="addModal">&times;</button>
+    <div class="modal-top">
+      <h2 style="font-size: 1.1rem; font-weight: 700;">Add Song to Archive</h2>
+      <button class="modal-close" data-close="addModal">&times;</button>
     </div>
-    <form id="addForm" class="form-grid">
+    <form id="addForm" class="modal-form">
       <input name="title" placeholder="Song Title (e.g. K Like a Russian)" required />
       <input name="alias" placeholder="Alt Title / Alias (optional)" />
-      <div class="form-row">
+      <div class="modal-row">
         <select name="era" required>
           <option value="GB&GR">GB&GR</option>
           <option value="WOD">WOD</option>
@@ -690,15 +944,15 @@
           <option value="Snippet">Snippet</option>
         </select>
       </div>
-      <div class="form-row">
+      <div class="modal-row">
         <input name="producers" placeholder="Producer(s) (e.g. Nick Mira)" />
         <input name="year" type="number" value="2019" min="2015" max="2026" />
       </div>
-      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--muted);">
-        <input type="checkbox" name="grail" style="width: auto;" /> Mark as Grail 🏆
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
+        <input type="checkbox" name="grail" style="width: auto;" /> Mark as Grail
       </label>
       <textarea name="notes" rows="3" placeholder="Session info, sample details..."></textarea>
-      <button type="submit" class="btn-add" style="padding: 0.65rem;">Save to MongoDB</button>
+      <button type="submit" class="btn-primary" style="padding: 0.65rem;">Save Song</button>
     </form>
   </dialog>
 
@@ -759,34 +1013,33 @@
         trackModal.showModal();
       }
 
-      function renderSpotlight(items) {
+      function renderShowcase(items) {
         if (!items.length) return;
         const top = items[0];
         spotlightTrackId = top._id;
 
         document.getElementById("spotEraArt").textContent = top.era;
         document.getElementById("spotCoverTitle").textContent = top.title.toUpperCase();
-        document.getElementById("spotDate").textContent = `${top.status} • ${top.dateAdded || top.year}`;
+        document.getElementById("spotDate").textContent = `${top.status} · ${top.dateAdded || top.year}`;
         document.getElementById("spotTitle").textContent = top.title;
         document.getElementById("spotEra").textContent = top.era;
 
         const statusEl = document.getElementById("spotStatus");
         statusEl.textContent = top.status;
-        statusEl.className = `pill-status status-${top.status}`;
+        statusEl.className = `tag-status st-${top.status}`;
 
-        // Render next 4 items in "Also new"
         const alsoFrag = document.createDocumentFragment();
         const sideItems = items.slice(1, 5);
         for (let i = 0; i < sideItems.length; i++) {
           const s = sideItems[i];
           const div = document.createElement("div");
-          div.className = "also-new-item";
+          div.className = "feed-row";
           div.dataset.id = s._id;
           div.innerHTML = `
-            <div class="mini-thumb">${escapeHTML(s.era.slice(0, 3))}</div>
+            <div class="feed-badge">${escapeHTML(s.era.slice(0, 4))}</div>
             <div>
-              <div class="also-new-title">${escapeHTML(s.title)}</div>
-              <div class="also-new-date">${escapeHTML(s.dateAdded || String(s.year))}</div>
+              <div class="feed-title">${escapeHTML(s.title)}</div>
+              <div class="feed-sub">${escapeHTML(s.dateAdded || String(s.year))}</div>
             </div>
           `;
           alsoFrag.appendChild(div);
@@ -796,7 +1049,7 @@
 
       function renderTable(items) {
         if (!items.length) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted);">No songs found.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:2.5rem;color:var(--text-muted);">No songs match your filter.</td></tr>`;
           totalCount.textContent = "0";
           return;
         }
@@ -808,11 +1061,16 @@
           tr.dataset.id = t._id;
 
           tr.innerHTML = `
-            <td><strong>${escapeHTML(t.title)}</strong> ${t.grail ? "🏆" : ""}</td>
-            <td><span class="pill-era">${escapeHTML(t.era)}</span></td>
-            <td style="color: var(--muted);">${escapeHTML(t.producers)}</td>
-            <td>${escapeHTML(t.year)}</td>
-            <td><span class="pill-status status-${escapeHTML(t.status)}">${escapeHTML(t.status)}</span></td>
+            <td>
+              <div class="song-cell">
+                <span>${escapeHTML(t.title)}</span>
+                ${t.grail ? '<span class="grail-tag">Grail</span>' : ""}
+              </div>
+            </td>
+            <td><span class="tag-era">${escapeHTML(t.era)}</span></td>
+            <td style="color: var(--text-secondary);">${escapeHTML(t.producers)}</td>
+            <td style="color: var(--text-secondary);">${escapeHTML(t.year)}</td>
+            <td><span class="tag-status st-${escapeHTML(t.status)}">${escapeHTML(t.status)}</span></td>
           `;
           fragment.appendChild(tr);
         }
@@ -841,14 +1099,13 @@
             trackMap.set(tracks[i]._id, tracks[i]);
           }
 
-          renderSpotlight(tracks);
+          renderShowcase(tracks);
           renderTable(tracks);
         } catch (err) {
           if (err.name !== "AbortError") console.error(err);
         }
       }
 
-      // Ctrl+K shortcut focuses top search bar
       document.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
@@ -856,7 +1113,6 @@
         }
       });
 
-      // Delegated clicks for table, "Also new", sidebar nav, era chips, and modals
       document.addEventListener("click", (e) => {
         const closeTarget = e.target.dataset?.close;
         if (closeTarget) return document.getElementById(closeTarget)?.close();
@@ -865,36 +1121,36 @@
         const row = e.target.closest("tr[data-id]");
         if (row) return openTrackDetails(row.dataset.id);
 
-        const alsoItem = e.target.closest(".also-new-item[data-id]");
-        if (alsoItem) return openTrackDetails(alsoItem.dataset.id);
+        const feedRow = e.target.closest(".feed-row[data-id]");
+        if (feedRow) return openTrackDetails(feedRow.dataset.id);
 
         if (e.target.id === "spotTitle" && spotlightTrackId) {
           return openTrackDetails(spotlightTrackId);
         }
 
-        const navBtn = e.target.closest(".nav-item[data-nav]");
+        const navBtn = e.target.closest(".nav-btn[data-nav]");
         if (navBtn) {
-          document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+          document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
           navBtn.classList.add("active");
           activeNav = navBtn.dataset.nav;
 
-          const titles = {
+          const headings = {
             ALL: ["Home", "Every Juice WRLD song"],
             Released: ["Discography", "Officially Released Songs"],
             Snippet: ["Snippets", "Studio & Live Snippets"],
             GRAILS: ["Grails", "Community Grails"],
             Leaked: ["Leaks", "Unreleased & Leaked Tracks"],
           };
-          const [crumb, heading] = titles[activeNav] || ["Home", "Every Juice WRLD song"];
+          const [crumb, title] = headings[activeNav] || ["Home", "Every Juice WRLD song"];
           document.getElementById("pageBreadcrumb").textContent = crumb;
-          document.getElementById("heroHeading").textContent = heading;
+          document.getElementById("heroHeading").textContent = title;
           loadTracks();
           return;
         }
 
-        const chip = e.target.closest(".chip[data-era]");
+        const chip = e.target.closest(".era-pill[data-era]");
         if (chip) {
-          document.querySelectorAll(".chip").forEach((el) => el.classList.remove("active"));
+          document.querySelectorAll(".era-pill").forEach((el) => el.classList.remove("active"));
           chip.classList.add("active");
           activeEra = chip.dataset.era;
           loadTracks();
