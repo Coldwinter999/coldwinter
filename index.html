@@ -1,1210 +1,593 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>999 Archive — Discography & Session Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-void: #08080a;
-      --bg-sidebar: #0c0c0f;
-      --bg-surface: #111115;
-      --bg-elevated: #17171d;
-      --bg-hover: #1d1d24;
-      --border: #1e1e24;
-      --border-light: #2a2a33;
-      --text-primary: #f4f4f6;
-      --text-secondary: #9898a6;
-      --text-muted: #5c5c6b;
-      --accent: #7c5dfa;
-      --accent-hover: #6d4cf2;
-      --accent-glow: rgba(124, 93, 250, 0.14);
-      --green: #10b981;
-      --amber: #f59e0b;
-      --blue: #3b82f6;
-      --danger: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Sleek Dark Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: var(--bg-void); }
-    ::-webkit-scrollbar-thumb { background: #26262e; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #383844; }
-
-    body {
-      background-color: var(--bg-void);
-      color: var(--text-primary);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      display: flex;
-      min-height: 100vh;
-      overflow-x: hidden;
-      font-size: 14px;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 248px;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: fixed;
-      inset: 0 auto 0 0;
-      z-index: 30;
-      padding: 1.15rem 0.85rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      padding: 0.25rem 0.5rem 1.5rem;
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .brand-mark {
-      background: linear-gradient(135deg, #8b6eff 0%, #6342eb 100%);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 0.28rem 0.5rem;
-      border-radius: 6px;
-      letter-spacing: 0.03em;
-      box-shadow: 0 2px 10px rgba(124, 93, 250, 0.35);
-    }
-
-    .nav-group { margin-bottom: 1.5rem; }
-    .nav-group-label {
-      font-size: 0.68rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      padding: 0 0.65rem 0.5rem;
-    }
-
-    .nav-btn {
-      width: 100%;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.52rem 0.65rem;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.14s ease;
-      margin-bottom: 2px;
-    }
-
-    .nav-btn:hover {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-    }
-
-    .nav-btn.active {
-      background: var(--bg-elevated);
-      border-color: var(--border);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .nav-btn-left {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .nav-icon {
-      width: 16px;
-      height: 16px;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      fill: none;
-      opacity: 0.8;
-    }
-
-    .nav-btn.active .nav-icon {
-      stroke: var(--accent);
-      opacity: 1;
-    }
-
-    .nav-chevron {
-      width: 14px;
-      height: 14px;
-      stroke: var(--text-muted);
-      stroke-width: 2;
-      fill: none;
-    }
-
-    /* Sidebar Footer Profile */
-    .sidebar-footer {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.65rem 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .user-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .user-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: #1c1c24;
-      border: 1px solid var(--border-light);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 0.78rem;
-      color: var(--text-primary);
-    }
-
-    .user-name {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .user-role {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    .badge-999 {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-glow);
-      padding: 0.2rem 0.45rem;
-      border-radius: 5px;
-    }
-
-    /* Main Workspace */
-    .workspace {
-      margin-left: 248px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    /* Sticky Glass Topbar */
-    .topbar {
-      height: 60px;
-      background: rgba(8, 8, 10, 0.82);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 2rem;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      gap: 1rem;
-    }
-
-    .crumb-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .crumb-arrows {
-      display: flex;
-      gap: 0.35rem;
-      color: var(--text-muted);
-    }
-
-    /* Global Search Bar */
-    .global-search {
-      flex: 1;
-      max-width: 440px;
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .global-search input {
-      width: 100%;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      padding: 0.5rem 3.5rem 0.5rem 2.25rem;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      outline: none;
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .global-search input::placeholder { color: var(--text-muted); }
-    .global-search input:focus {
-      background: var(--bg-elevated);
-      border-color: var(--border-light);
-    }
-
-    .search-svg {
-      position: absolute;
-      left: 0.75rem;
-      width: 14px;
-      height: 14px;
-      stroke: var(--text-muted);
-      stroke-width: 2;
-      fill: none;
-      pointer-events: none;
-    }
-
-    .shortcut-pill {
-      position: absolute;
-      right: 0.6rem;
-      background: var(--bg-void);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.68rem;
-      font-weight: 600;
-      padding: 0.12rem 0.4rem;
-      border-radius: 4px;
-      pointer-events: none;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .live-pill {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      padding: 0.38rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 0.45rem 0.9rem;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    /* Page Container */
-    .container {
-      max-width: 1140px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 2rem 2rem 4rem;
-    }
-
-    .meta-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 0.5rem;
-    }
-
-    .page-title {
-      font-size: 2.1rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--text-primary);
-      margin-bottom: 0.45rem;
-    }
-
-    .page-desc {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      max-width: 560px;
-      line-height: 1.55;
-      margin-bottom: 1.75rem;
-    }
-
-    /* Sleek Dark Showcase Card */
-    .showcase {
-      background: linear-gradient(135deg, #131520 0%, #0e0f14 55%, #0c0c0f 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.35rem;
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .showcase::before {
-      content: "";
-      position: absolute;
-      top: -60px;
-      left: -60px;
-      width: 220px;
-      height: 220px;
-      background: radial-gradient(circle, rgba(124, 93, 250, 0.16) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .showcase-left {
-      display: flex;
-      align-items: center;
-      gap: 1.35rem;
-      position: relative;
-      z-index: 1;
-    }
-
-    .artwork-box {
-      width: 148px;
-      height: 148px;
-      border-radius: 10px;
-      background: linear-gradient(145deg, #1b1d2b 0%, #101118 100%);
-      border: 1px solid var(--border-light);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 0.85rem;
-      flex-shrink: 0;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-    }
-
-    .artwork-era {
-      font-size: 0.65rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .artwork-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      line-height: 1.2;
-      color: var(--text-primary);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .showcase-kicker {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 0.35rem;
-    }
-
-    .showcase-heading {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      margin-bottom: 0.85rem;
-      cursor: pointer;
-      transition: color 0.12s;
-    }
-    .showcase-heading:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .tag-era {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-light);
-      color: var(--text-primary);
-      padding: 0.22rem 0.6rem;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-
-    .tag-status {
-      padding: 0.22rem 0.6rem;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-    .st-Leaked { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); }
-    .st-Released { background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
-    .st-Snippet { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); }
-
-    /* Right Feed Inside Showcase */
-    .showcase-right {
-      border-left: 1px solid var(--border);
-      padding-left: 1.35rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .feed-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 0.6rem;
-    }
-
-    .feed-row {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      padding: 0.42rem 0.5rem;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.12s;
-    }
-    .feed-row:hover { background: var(--bg-elevated); }
-
-    .feed-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-light);
-      display: grid;
-      place-items: center;
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-
-    .feed-title {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .feed-sub {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    /* Era Filter Pills */
-    .filter-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .era-pill {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 0.36rem 0.75rem;
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.12s;
-    }
-    .era-pill:hover {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-    .era-pill.active {
-      background: var(--bg-elevated);
-      border-color: var(--accent);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    /* Catalog Data Table */
-    .catalog-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th {
-      background: #0d0d11;
-      color: var(--text-muted);
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 0.85rem 1.15rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    td {
-      padding: 0.85rem 1.15rem;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.86rem;
-    }
-
-    tbody tr {
-      cursor: pointer;
-      transition: background 0.1s ease;
-    }
-    tbody tr:hover { background: var(--bg-hover); }
-    tbody tr:last-child td { border-bottom: none; }
-
-    .song-cell {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .grail-tag {
-      font-size: 0.65rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      background: var(--accent-glow);
-      padding: 0.12rem 0.42rem;
-      border-radius: 4px;
-    }
-
-    /* Modals */
-    dialog {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 1.5rem;
-      max-width: 480px;
-      width: 92%;
-      margin: auto;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
-    }
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: start;
-      margin-bottom: 1rem;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.35rem;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .modal-close:hover { color: var(--text-primary); }
-
-    .detail-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.85rem;
-      margin-top: 1.15rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .detail-box span {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-bottom: 0.15rem;
-    }
-
-    .detail-box strong {
-      font-size: 0.86rem;
-      color: var(--text-primary);
-    }
-
-    .modal-form {
-      display: grid;
-      gap: 0.8rem;
-    }
-    .modal-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-
-    .modal-form input,
-    .modal-form select,
-    .modal-form textarea {
-      background: var(--bg-void);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      padding: 0.6rem 0.8rem;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      width: 100%;
-      outline: none;
-    }
-    .modal-form input:focus,
-    .modal-form select:focus,
-    .modal-form textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-delete {
-      background: rgba(239, 68, 68, 0.12);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.25);
-      padding: 0.45rem 0.85rem;
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-delete:hover { background: rgba(239, 68, 68, 0.2); }
-
-    @media (max-width: 940px) {
-      .showcase { grid-template-columns: 1fr; }
-      .showcase-right { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 1rem; }
-    }
-    @media (max-width: 740px) {
-      .sidebar { display: none; }
-      .workspace { margin-left: 0; }
-      .topbar { padding: 0 1rem; }
-      .container { padding: 1.5rem 1rem 3rem; }
-      .showcase-left { flex-direction: column; align-items: flex-start; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>winter's vault · Juice WRLD tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#0a0a0b;--hover:#121214;--line:#1f1f23;--line2:#2e2e34;--text:#ededef;--dim:#8b8b93;--violet:#a78bfa;--ok:#3ddc97;--warn:#f5b942;--info:#5aa9ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(900px 360px at 50% -120px,rgba(167,139,250,.13),transparent),var(--bg);background-repeat:no-repeat;min-height:100vh;color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+.bar{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+.brand{font-weight:700;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:9px}
+.brand::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--violet);box-shadow:0 0 14px var(--violet)}
+.search{position:relative;flex:0 1 340px}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 66px 8px 16px}
+.search kbd{position:absolute;right:12px;top:8px;font:11px/1.6 inherit;color:var(--dim);border:1px solid var(--line2);border-radius:5px;padding:0 6px}
+.btn{background:var(--text);color:#000;border:0;border-radius:999px;padding:8px 18px;font-weight:600}
+.btn:hover{background:#fff}
+.btn-ghost{background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:7px 15px;color:var(--dim);font-weight:500}
+.btn-ghost:hover{color:var(--text);background:var(--hover)}
+.btn-ghost.unlocked{border-color:rgba(167,139,250,.45);color:var(--violet)}
+
+main{padding-bottom:72px}
+h1{font-size:34px;letter-spacing:-.035em;margin-top:36px}
+.lead{color:var(--dim);margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:left}
+.stat{padding:14px 16px;color:var(--dim)}
+.stat b{display:block;font-size:28px;font-weight:600;letter-spacing:-.03em;color:var(--text)}
+.stat:hover,.card:hover{background:var(--hover);border-color:var(--line2)}
+.stat[aria-pressed="true"]{border-color:var(--violet);box-shadow:inset 0 0 40px rgba(167,139,250,.12);color:var(--text)}
+h2{font-size:14px;font-weight:600}
+.sub{color:var(--dim);margin:30px 0 10px}
+.recent{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{padding:14px 16px;min-width:0}
+.card strong{display:block;font-size:15px;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small{color:var(--dim)}
+
+.eras{display:flex;gap:6px;overflow-x:auto;padding:30px 2px 14px}
+.era{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--dim);white-space:nowrap}
+.era:hover{color:var(--text);border-color:var(--line2)}
+.era[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#000;font-weight:600}
+
+.table{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{width:100%;display:grid;grid-template-columns:2fr 90px 1.4fr 60px 100px;gap:14px;align-items:center;padding:13px 18px;background:none;border:0;border-top:1px solid var(--line);text-align:left}
+.row>span{min-width:0;overflow-wrap:anywhere}
+button.row:hover{background:var(--hover)}
+.colhead{border-top:0;color:var(--dim);font-size:12px}
+.title{font-weight:600}
+.grail{font-size:11px;font-weight:600;color:var(--violet);background:rgba(167,139,250,.14);border-radius:999px;padding:2px 8px;margin-left:8px;white-space:nowrap}
+.muted{color:var(--dim)}
+.st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dim);margin-right:7px;vertical-align:middle}
+.st-Released::before{background:var(--ok)}.st-Leaked::before{background:var(--warn)}.st-Snippet::before{background:var(--info)}
+.empty{padding:44px;text-align:center;color:var(--dim);border-top:1px solid var(--line)}
+
+/* Slide-over Sheets */
+dialog{position:fixed;inset:0 0 0 auto;margin:0 0 0 auto;width:min(440px,100%);height:100%;max-height:100%;background:var(--panel);color:var(--text);border:0;border-left:1px solid var(--line2)}
+dialog.wide{width:min(620px,100%)}
+dialog[open]{animation:slide .22s ease}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+@keyframes slide{from{transform:translateX(32px);opacity:0}}
+.sheet{min-height:100%;padding:26px;display:flex;flex-direction:column}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.head h2{font-size:22px;letter-spacing:-.02em}
+.x{background:none;border:0;font-size:24px;line-height:1;color:var(--dim)}
+dl{margin:22px 0;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--dim)}
+.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.danger{background:none;border:1px solid #5c2626;border-radius:999px;color:#ff7b7b;padding:7px 16px}
+.danger:hover{background:#1c0c0c}
+form{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form input:not([type=checkbox]),form select,form textarea,.admin-search{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:9px 12px}
+
+/* Admin Panel Internals */
+.admin-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.atab{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--dim);font-size:13px}
+.atab[aria-pressed="true"]{background:var(--text);color:#000;border-color:var(--text);font-weight:600}
+.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.mini-stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mini-stat span{display:block;font-size:11px;color:var(--dim)}
+.mini-stat strong{font-size:18px;font-weight:600}
+.admin-list{display:grid;gap:6px;margin-top:10px;max-height:55vh;overflow-y:auto;padding-right:4px}
+.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.admin-item-info{min-width:0}
+.admin-item-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-item-sub{font-size:12px;color:var(--dim)}
+.admin-item-btns{display:flex;gap:6px;flex-shrink:0}
+.icon-pill{background:var(--panel);border:1px solid var(--line2);border-radius:7px;padding:4px 9px;font-size:12px;color:var(--dim)}
+.icon-pill:hover{color:var(--text);border-color:var(--text)}
+.icon-pill.active{color:var(--violet);border-color:var(--violet)}
+.icon-pill.del:hover{color:#ff7b7b;border-color:#5c2626}
+[hidden]{display:none!important}
+
+@media(max-width:760px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .search{flex:1 1 100%;order:3}
+  .stats{display:flex;overflow-x:auto}
+  .stat{flex:0 0 122px}
+  .recent{grid-template-columns:1fr 1fr}
+  .row{grid-template-columns:1fr auto;gap:2px 12px}
+  .row .prod,.row .yr,.colhead{display:none}
+  .row .st{grid-column:2;grid-row:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div>
-      <div class="brand">
-        <span class="brand-mark">999</span>
-        <span>archive.io</span>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-group-label">Archive</div>
-
-        <button class="nav-btn active" data-nav="ALL">
-          <span class="nav-btn-left">
-            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-            Tracker
-          </span>
-          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-
-        <button class="nav-btn" data-nav="Released">
-          <span class="nav-btn-left">
-            <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
-            Discography
-          </span>
-          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-
-        <button class="nav-btn" data-nav="Leaked">
-          <span class="nav-btn-left">
-            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            Leaks
-          </span>
-          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-
-        <button class="nav-btn" data-nav="Snippet">
-          <span class="nav-btn-left">
-            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-            Snippets
-          </span>
-          <svg class="nav-chevron" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-
-        <button class="nav-btn" data-nav="GRAILS">
-          <span class="nav-btn-left">
-            <svg class="nav-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            Grails
-          </span>
-        </button>
-      </div>
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">winter's vault</div>
+    <div class="search">
+      <input type="search" id="q" placeholder="Search songs, producers, eras" aria-label="Search" autocomplete="off">
+      <kbd>Ctrl K</kbd>
     </div>
+    <button class="btn-ghost" id="adminTrigger">Admin</button>
+    <button class="btn" id="openAdd" hidden>Add song</button>
+  </div>
+</header>
 
-    <div class="sidebar-footer">
-      <div class="user-meta">
-        <div class="user-avatar">W</div>
-        <div>
-          <div class="user-name">winter</div>
-          <div class="user-role">Private Archive</div>
-        </div>
-      </div>
-      <span class="badge-999">999</span>
-    </div>
-  </aside>
+<main class="wrap">
+  <h1 id="heading">All songs</h1>
+  <p class="lead">Juice WRLD releases, leaks and snippets.</p>
 
-  <!-- Main Workspace -->
-  <div class="workspace">
-    <header class="topbar">
-      <div class="crumb-bar">
-        <div class="crumb-arrows">
-          <span>‹</span>
-          <span>›</span>
-        </div>
-        <span id="pageBreadcrumb">Home</span>
-      </div>
-
-      <div class="global-search">
-        <svg class="search-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="search" id="searchInput" placeholder="Search songs, producers, eras..." autocomplete="off" />
-        <span class="shortcut-pill">Ctrl K</span>
-      </div>
-
-      <div class="topbar-actions">
-        <div class="live-pill">
-          <span class="status-dot"></span>
-          <span id="totalCount">0</span>
-        </div>
-        <button class="btn-primary" id="openAddBtn">+ Add Song</button>
-      </div>
-    </header>
-
-    <main class="container">
-      <div class="meta-strip">
-        <span id="updatedDate">Updated Dec 2026</span>
-        <span>MongoDB Synced</span>
-      </div>
-
-      <h1 class="page-title" id="heroHeading">Every Juice WRLD song</h1>
-      <p class="page-desc">
-        Every released track, leak, studio session and snippet—organized by era, producers, and recording metadata.
-      </p>
-
-      <!-- Showcase Banner -->
-      <section class="showcase">
-        <div class="showcase-left">
-          <div class="artwork-box">
-            <div class="artwork-era" id="spotEraArt">999 ARCHIVE</div>
-            <div class="artwork-title" id="spotCoverTitle">LOADING...</div>
-          </div>
-          <div>
-            <div class="showcase-kicker" id="spotDate">Latest entry</div>
-            <h2 class="showcase-heading" id="spotTitle">—</h2>
-            <div class="tag-row">
-              <span class="tag-era" id="spotEra">—</span>
-              <span class="tag-status" id="spotStatus">—</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="showcase-right">
-          <div class="feed-label">Also new</div>
-          <div id="alsoNewList"></div>
-        </div>
-      </section>
-
-      <!-- Era Filter Pills -->
-      <div class="filter-strip">
-        <div class="pill-group" id="eraChips">
-          <button class="era-pill active" data-era="ALL">All Eras</button>
-          <button class="era-pill" data-era="GB&GR">GB&GR</button>
-          <button class="era-pill" data-era="WOD">WRLD On Drugs</button>
-          <button class="era-pill" data-era="DRFL">DRFL</button>
-          <button class="era-pill" data-era="JW3">JW3 / Outsiders</button>
-          <button class="era-pill" data-era="LND">Legends Never Die</button>
-          <button class="era-pill" data-era="FD">Fighting Demons</button>
-          <button class="era-pill" data-era="TPNE">TPNE</button>
-        </div>
-      </div>
-
-      <!-- Track Table -->
-      <div class="catalog-card">
-        <table>
-          <thead>
-            <tr>
-              <th>Song Title</th>
-              <th>Era</th>
-              <th>Producer(s)</th>
-              <th>Year</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="trackTableBody"></tbody>
-        </table>
-      </div>
-    </main>
+  <div class="stats" id="tabs">
+    <button class="stat" data-nav="ALL" aria-pressed="true">All songs<b>0</b></button>
+    <button class="stat" data-nav="Released" aria-pressed="false">Discography<b>0</b></button>
+    <button class="stat" data-nav="Leaked" aria-pressed="false">Leaks<b>0</b></button>
+    <button class="stat" data-nav="Snippet" aria-pressed="false">Snippets<b>0</b></button>
+    <button class="stat" data-nav="GRAILS" aria-pressed="false">Grails<b>0</b></button>
   </div>
 
-  <!-- Track Detail Modal -->
-  <dialog id="trackModal">
-    <div class="modal-top">
-      <div>
-        <h2 id="modalTitle" style="font-size: 1.15rem; font-weight: 700;"></h2>
-        <p id="modalAlias" style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 2px;"></p>
-      </div>
-      <button class="modal-close" data-close="trackModal">&times;</button>
-    </div>
-    <p id="modalNotes" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;"></p>
-    <div class="detail-grid">
-      <div class="detail-box"><span>Era</span><strong id="modalEra"></strong></div>
-      <div class="detail-box"><span>Status</span><strong id="modalStatus"></strong></div>
-      <div class="detail-box"><span>Producer(s)</span><strong id="modalProducers"></strong></div>
-      <div class="detail-box"><span>Year</span><strong id="modalYear"></strong></div>
-    </div>
-    <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
-      <button class="btn-delete" id="deleteTrackBtn">Delete Song</button>
-    </div>
-  </dialog>
+  <section id="recentBox" hidden>
+    <h2 class="sub">Recently added</h2>
+    <div class="recent" id="recent"></div>
+  </section>
 
-  <!-- Add Song Modal -->
-  <dialog id="addModal">
-    <div class="modal-top">
-      <h2 style="font-size: 1.1rem; font-weight: 700;">Add Song to Archive</h2>
-      <button class="modal-close" data-close="addModal">&times;</button>
+  <div class="eras" id="eras">
+    <button class="era" data-era="ALL" aria-pressed="true">All eras</button>
+    <button class="era" data-era="GB&amp;GR" aria-pressed="false">GB&amp;GR</button>
+    <button class="era" data-era="WOD" aria-pressed="false">WRLD On Drugs</button>
+    <button class="era" data-era="DRFL" aria-pressed="false">DRFL</button>
+    <button class="era" data-era="JW3" aria-pressed="false">JW3 / Outsiders</button>
+    <button class="era" data-era="LND" aria-pressed="false">Legends Never Die</button>
+    <button class="era" data-era="FD" aria-pressed="false">Fighting Demons</button>
+    <button class="era" data-era="TPNE" aria-pressed="false">TPNE</button>
+  </div>
+
+  <div class="table">
+    <div class="row colhead"><span>Title</span><span>Era</span><span class="prod">Producer(s)</span><span class="yr">Year</span><span>Status</span></div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<!-- Track View Sheet -->
+<dialog id="trackModal">
+  <div class="sheet">
+    <div class="head">
+      <div><h2 id="mTitle"></h2><p class="muted" id="mAlias"></p></div>
+      <button class="x" data-close aria-label="Close">&times;</button>
     </div>
-    <form id="addForm" class="modal-form">
-      <input name="title" placeholder="Song Title (e.g. K Like a Russian)" required />
-      <input name="alias" placeholder="Alt Title / Alias (optional)" />
-      <div class="modal-row">
-        <select name="era" required>
-          <option value="GB&GR">GB&GR</option>
-          <option value="WOD">WOD</option>
-          <option value="DRFL">DRFL</option>
-          <option value="JW3" selected>JW3</option>
-          <option value="LND">LND</option>
-          <option value="FD">FD</option>
-          <option value="TPNE">TPNE</option>
+    <p class="muted" id="mNotes"></p>
+    <dl>
+      <div><dt>Era</dt><dd id="mEra"></dd></div>
+      <div><dt>Status</dt><dd id="mStatus"></dd></div>
+      <div><dt>Producer(s)</dt><dd id="mProducers"></dd></div>
+      <div><dt>Year</dt><dd id="mYear"></dd></div>
+    </dl>
+    <div class="actions-row" id="trackAdminActions" hidden>
+      <button class="btn-ghost" id="editFromViewBtn">Edit song</button>
+      <button class="danger" id="deleteBtn">Delete song</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Add / Edit Song Sheet -->
+<dialog id="addModal">
+  <div class="sheet">
+    <div class="head">
+      <h2 id="formModalTitle">Add a song</h2>
+      <button class="x" data-close aria-label="Close">&times;</button>
+    </div>
+    <form id="addForm">
+      <input type="hidden" name="id" id="editId">
+      <input name="title" id="fTitle" placeholder="Song title" required>
+      <input name="alias" id="fAlias" placeholder="Alt title (optional)">
+      <div class="two">
+        <select name="era" id="fEra" aria-label="Era">
+          <option>GB&amp;GR</option><option>WOD</option><option>DRFL</option><option selected>JW3</option><option>LND</option><option>FD</option><option>TPNE</option>
         </select>
-        <select name="status" required>
-          <option value="Leaked">Leaked</option>
-          <option value="Released">Released</option>
-          <option value="Snippet">Snippet</option>
-        </select>
+        <select name="status" id="fStatus" aria-label="Status"><option>Leaked</option><option>Released</option><option>Snippet</option></select>
       </div>
-      <div class="modal-row">
-        <input name="producers" placeholder="Producer(s) (e.g. Nick Mira)" />
-        <input name="year" type="number" value="2019" min="2015" max="2026" />
+      <div class="two">
+        <input name="producers" id="fProducers" placeholder="Producer(s)">
+        <input name="year" id="fYear" type="number" value="2019" min="2015" max="2026" aria-label="Year">
       </div>
-      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
-        <input type="checkbox" name="grail" style="width: auto;" /> Mark as Grail
-      </label>
-      <textarea name="notes" rows="3" placeholder="Session info, sample details..."></textarea>
-      <button type="submit" class="btn-primary" style="padding: 0.65rem;">Save Song</button>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--dim)"><input type="checkbox" name="grail" id="fGrail"> Mark as grail</label>
+      <textarea name="notes" id="fNotes" rows="4" placeholder="Session info, sample details"></textarea>
+      <button class="btn" type="submit" id="formSubmitBtn">Save song</button>
     </form>
-  </dialog>
+  </div>
+</dialog>
 
-  <script>
-    (() => {
-      const trackMap = new Map();
-      let activeController = null;
-      let selectedTrackId = null;
-      let spotlightTrackId = null;
+<!-- Admin Login Sheet -->
+<dialog id="loginModal">
+  <div class="sheet">
+    <div class="head">
+      <h2>Admin access</h2>
+      <button class="x" data-close aria-label="Close">&times;</button>
+    </div>
+    <p class="muted" style="margin-bottom:16px">Enter your Render <code>ADMIN_PIN</code> to unlock vault management.</p>
+    <form id="loginForm">
+      <input type="password" id="pinInput" placeholder="Enter PIN" autocomplete="current-password" required>
+      <button class="btn" type="submit">Unlock Admin Panel</button>
+    </form>
+  </div>
+</dialog>
 
-      let activeNav = "ALL";
-      let activeEra = "ALL";
+<!-- Admin Dashboard Drawer -->
+<dialog id="adminModal" class="wide">
+  <div class="sheet">
+    <div class="head">
+      <div>
+        <h2>Vault Admin</h2>
+        <p class="muted" style="font-size:12px">Manage tracks, grails, and metadata</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="danger" id="lockAdminBtn" style="padding:5px 12px;font-size:12px">Lock</button>
+        <button class="x" data-close aria-label="Close">&times;</button>
+      </div>
+    </div>
 
-      const tbody = document.getElementById("trackTableBody");
-      const searchInput = document.getElementById("searchInput");
-      const totalCount = document.getElementById("totalCount");
-      const trackModal = document.getElementById("trackModal");
-      const addModal = document.getElementById("addModal");
+    <div class="admin-grid">
+      <div class="mini-stat"><span>Total Indexed</span><strong id="admTotal">0</strong></div>
+      <div class="mini-stat"><span>Grails</span><strong id="admGrails">0</strong></div>
+      <div class="mini-stat"><span>Unreleased</span><strong id="admLeaks">0</strong></div>
+    </div>
 
-      function debounce(fn, delay = 140) {
-        let timer = null;
-        return (...args) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => fn(...args), delay);
-        };
-      }
+    <div class="admin-tabs" id="adminTabs">
+      <button class="atab" data-atab="manage" aria-pressed="true">Manage Songs</button>
+      <button class="atab" data-atab="quickadd" aria-pressed="false">+ Quick Add</button>
+    </div>
 
-      function escapeHTML(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
+    <!-- Tab 1: Manage Existing Songs -->
+    <div id="adminPaneManage">
+      <input type="search" class="admin-search" id="adminSearch" placeholder="Filter songs to edit, toggle grail, or delete...">
+      <div class="admin-list" id="adminList"></div>
+    </div>
 
-      function getAdminHeaders(extra = {}) {
-        let pin = sessionStorage.getItem("admin_pin");
-        if (!pin) {
-          pin = prompt("Enter Admin PIN (leave blank if none set):") || "";
-          if (pin) sessionStorage.setItem("admin_pin", pin);
-        }
-        return { ...extra, "x-admin-pin": pin };
-      }
+    <!-- Tab 2: Quick Add Inside Admin -->
+    <div id="adminPaneAdd" hidden>
+      <form id="adminQuickForm">
+        <input name="title" placeholder="Song title" required>
+        <input name="alias" placeholder="Alt title (optional)">
+        <div class="two">
+          <select name="era">
+            <option>GB&amp;GR</option><option>WOD</option><option>DRFL</option><option selected>JW3</option><option>LND</option><option>FD</option><option>TPNE</option>
+          </select>
+          <select name="status"><option>Leaked</option><option>Released</option><option>Snippet</option></select>
+        </div>
+        <div class="two">
+          <input name="producers" placeholder="Producer(s)">
+          <input name="year" type="number" value="2019" min="2015" max="2026">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--dim)"><input type="checkbox" name="grail"> Mark as grail</label>
+        <textarea name="notes" rows="3" placeholder="Session info, sample details"></textarea>
+        <button class="btn" type="submit">Add to Vault</button>
+      </form>
+    </div>
+  </div>
+</dialog>
 
-      function openTrackDetails(id) {
-        const track = trackMap.get(id);
-        if (!track) return;
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const shown = new Map(), allCache = new Map();
+  let nav = "ALL", era = "ALL", selected = null, controller, timer;
+  let isAdmin = Boolean(sessionStorage.getItem("admin_pin"));
 
-        selectedTrackId = track._id;
-        document.getElementById("modalTitle").textContent = track.title;
-        document.getElementById("modalAlias").textContent =
-          track.alias && track.alias !== "N/A" ? `Alt title: ${track.alias}` : "";
-        document.getElementById("modalNotes").textContent = track.notes || "No session notes added.";
-        document.getElementById("modalEra").textContent = track.era;
-        document.getElementById("modalStatus").textContent = track.status;
-        document.getElementById("modalProducers").textContent = track.producers;
-        document.getElementById("modalYear").textContent = track.year;
-        trackModal.showModal();
-      }
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-      function renderShowcase(items) {
-        if (!items.length) return;
-        const top = items[0];
-        spotlightTrackId = top._id;
+  function syncAdminUI() {
+    isAdmin = Boolean(sessionStorage.getItem("admin_pin"));
+    $("openAdd").hidden = !isAdmin;
+    $("trackAdminActions").hidden = !isAdmin;
+    const trigger = $("adminTrigger");
+    trigger.textContent = isAdmin ? "Admin Panel" : "Admin";
+    trigger.classList.toggle("unlocked", isAdmin);
+  }
 
-        document.getElementById("spotEraArt").textContent = top.era;
-        document.getElementById("spotCoverTitle").textContent = top.title.toUpperCase();
-        document.getElementById("spotDate").textContent = `${top.status} · ${top.dateAdded || top.year}`;
-        document.getElementById("spotTitle").textContent = top.title;
-        document.getElementById("spotEra").textContent = top.era;
+  function adminHeaders(extra = {}) {
+    return { ...extra, "x-admin-pin": sessionStorage.getItem("admin_pin") || "" };
+  }
 
-        const statusEl = document.getElementById("spotStatus");
-        statusEl.textContent = top.status;
-        statusEl.className = `tag-status st-${top.status}`;
+  async function getTracks(params, signal) {
+    const res = await fetch(`/api/tracks?${new URLSearchParams(params)}`, { signal });
+    if (!res.ok) throw new Error(`Request failed (${res.status})`);
+    return res.json();
+  }
 
-        const alsoFrag = document.createDocumentFragment();
-        const sideItems = items.slice(1, 5);
-        for (let i = 0; i < sideItems.length; i++) {
-          const s = sideItems[i];
-          const div = document.createElement("div");
-          div.className = "feed-row";
-          div.dataset.id = s._id;
-          div.innerHTML = `
-            <div class="feed-badge">${escapeHTML(s.era.slice(0, 4))}</div>
-            <div>
-              <div class="feed-title">${escapeHTML(s.title)}</div>
-              <div class="feed-sub">${escapeHTML(s.dateAdded || String(s.year))}</div>
-            </div>
-          `;
-          alsoFrag.appendChild(div);
-        }
-        document.getElementById("alsoNewList").replaceChildren(alsoFrag);
-      }
+  async function loadList() {
+    controller?.abort();
+    controller = new AbortController();
+    try {
+      const tracks = await getTracks({
+        q: $("q").value.trim(),
+        era,
+        status: nav === "GRAILS" ? "ALL" : nav,
+        grail: nav === "GRAILS" ? "true" : "ALL",
+      }, controller.signal);
 
-      function renderTable(items) {
-        if (!items.length) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:2.5rem;color:var(--text-muted);">No songs match your filter.</td></tr>`;
-          totalCount.textContent = "0";
-          return;
-        }
+      shown.clear();
+      tracks.forEach((t) => shown.set(t._id, t));
+      $("list").innerHTML = tracks.map((t) => `
+        <button class="row" data-id="${esc(t._id)}">
+          <span class="title">${esc(t.title)}${t.grail ? '<span class="grail">Grail</span>' : ""}</span>
+          <span class="muted">${esc(t.era)}</span>
+          <span class="prod muted">${esc(t.producers)}</span>
+          <span class="yr muted">${esc(t.year)}</span>
+          <span class="st st-${esc(t.status)}">${esc(t.status)}</span>
+        </button>`).join("") || '<div class="empty">No songs match your filter.</div>';
+    } catch (err) {
+      if (err.name === "AbortError") return;
+      console.error(err);
+      $("list").innerHTML = '<div class="empty">Couldn\'t load songs. Check the server and refresh.</div>';
+    }
+  }
 
-        const fragment = document.createDocumentFragment();
-        for (let i = 0; i < items.length; i++) {
-          const t = items[i];
-          const tr = document.createElement("tr");
-          tr.dataset.id = t._id;
+  async function loadOverview() {
+    try {
+      const all = await getTracks({ q: "", era: "ALL", status: "ALL", grail: "ALL" });
+      allCache.clear();
+      all.forEach((t) => allCache.set(t._id, t));
 
-          tr.innerHTML = `
-            <td>
-              <div class="song-cell">
-                <span>${escapeHTML(t.title)}</span>
-                ${t.grail ? '<span class="grail-tag">Grail</span>' : ""}
-              </div>
-            </td>
-            <td><span class="tag-era">${escapeHTML(t.era)}</span></td>
-            <td style="color: var(--text-secondary);">${escapeHTML(t.producers)}</td>
-            <td style="color: var(--text-secondary);">${escapeHTML(t.year)}</td>
-            <td><span class="tag-status st-${escapeHTML(t.status)}">${escapeHTML(t.status)}</span></td>
-          `;
-          fragment.appendChild(tr);
-        }
-
-        tbody.replaceChildren(fragment);
-        totalCount.textContent = items.length;
-      }
-
-      async function loadTracks() {
-        if (activeController) activeController.abort();
-        activeController = new AbortController();
-
-        const params = new URLSearchParams({
-          q: searchInput.value.trim(),
-          era: activeEra,
-          status: activeNav === "GRAILS" ? "ALL" : activeNav,
-          grail: activeNav === "GRAILS" ? "true" : "ALL",
-        });
-
-        try {
-          const res = await fetch(`/api/tracks?${params}`, { signal: activeController.signal });
-          const tracks = await res.json();
-
-          trackMap.clear();
-          for (let i = 0; i < tracks.length; i++) {
-            trackMap.set(tracks[i]._id, tracks[i]);
-          }
-
-          renderShowcase(tracks);
-          renderTable(tracks);
-        } catch (err) {
-          if (err.name !== "AbortError") console.error(err);
-        }
-      }
-
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          searchInput.focus();
-        }
+      document.querySelectorAll("[data-nav]").forEach((card) => {
+        const key = card.dataset.nav;
+        card.querySelector("b").textContent = all.filter((t) =>
+          key === "ALL" || (key === "GRAILS" ? t.grail : t.status === key)).length;
       });
 
-      document.addEventListener("click", (e) => {
-        const closeTarget = e.target.dataset?.close;
-        if (closeTarget) return document.getElementById(closeTarget)?.close();
-        if (e.target.tagName === "DIALOG") return e.target.close();
+      // Update Admin Stats
+      $("admTotal").textContent = all.length;
+      $("admGrails").textContent = all.filter((t) => t.grail).length;
+      $("admLeaks").textContent = all.filter((t) => t.status === "Leaked").length;
+      renderAdminList();
 
-        const row = e.target.closest("tr[data-id]");
-        if (row) return openTrackDetails(row.dataset.id);
+      const latest = all.slice(0, 4);
+      $("recentBox").hidden = !latest.length;
+      $("recent").innerHTML = latest.map((t) => `
+        <button class="card" data-id="${esc(t._id)}">
+          <small class="st st-${esc(t.status)}">${esc(t.status)}</small>
+          <strong>${esc(t.title)}</strong>
+          <small>${esc(t.era)} · ${esc(t.dateAdded || t.year)}</small>
+        </button>`).join("");
+    } catch (err) { console.error(err); }
+  }
 
-        const feedRow = e.target.closest(".feed-row[data-id]");
-        if (feedRow) return openTrackDetails(feedRow.dataset.id);
+  function renderAdminList() {
+    const q = $("adminSearch").value.trim().toLowerCase();
+    const items = Array.from(allCache.values()).filter((t) =>
+      !q || t.title.toLowerCase().includes(q) || t.era.toLowerCase().includes(q) || (t.producers || "").toLowerCase().includes(q)
+    );
 
-        if (e.target.id === "spotTitle" && spotlightTrackId) {
-          return openTrackDetails(spotlightTrackId);
-        }
+    $("adminList").innerHTML = items.map((t) => `
+      <div class="admin-item" data-aid="${esc(t._id)}">
+        <div class="admin-item-info">
+          <div class="admin-item-title">${esc(t.title)}</div>
+          <div class="admin-item-sub">${esc(t.era)} · ${esc(t.status)} · ${esc(t.producers || "Unknown")}</div>
+        </div>
+        <div class="admin-item-btns">
+          <button class="icon-pill ${t.grail ? "active" : ""}" data-action="toggle-grail" title="Toggle Grail">Grail</button>
+          <button class="icon-pill" data-action="edit">Edit</button>
+          <button class="icon-pill del" data-action="delete">Delete</button>
+        </div>
+      </div>`).join("") || '<div class="empty">No matching songs.</div>';
+  }
 
-        const navBtn = e.target.closest(".nav-btn[data-nav]");
-        if (navBtn) {
-          document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
-          navBtn.classList.add("active");
-          activeNav = navBtn.dataset.nav;
+  const reload = () => { loadList(); loadOverview(); };
 
-          const headings = {
-            ALL: ["Home", "Every Juice WRLD song"],
-            Released: ["Discography", "Officially Released Songs"],
-            Snippet: ["Snippets", "Studio & Live Snippets"],
-            GRAILS: ["Grails", "Community Grails"],
-            Leaked: ["Leaks", "Unreleased & Leaked Tracks"],
-          };
-          const [crumb, title] = headings[activeNav] || ["Home", "Every Juice WRLD song"];
-          document.getElementById("pageBreadcrumb").textContent = crumb;
-          document.getElementById("heroHeading").textContent = title;
-          loadTracks();
-          return;
-        }
+  function openTrack(id) {
+    const t = shown.get(id) || allCache.get(id);
+    if (!t) return;
+    selected = t._id;
+    $("mTitle").textContent = t.title;
+    $("mAlias").textContent = t.alias && t.alias !== "N/A" ? `Alt title: ${t.alias}` : "";
+    $("mNotes").textContent = t.notes || "No session notes added.";
+    $("mEra").textContent = t.era;
+    $("mStatus").textContent = t.status;
+    $("mProducers").textContent = t.producers || "—";
+    $("mYear").textContent = t.year;
+    $("trackModal").showModal();
+  }
 
-        const chip = e.target.closest(".era-pill[data-era]");
-        if (chip) {
-          document.querySelectorAll(".era-pill").forEach((el) => el.classList.remove("active"));
-          chip.classList.add("active");
-          activeEra = chip.dataset.era;
-          loadTracks();
-        }
-      });
+  function openSongForm(track = null) {
+    $("editId").value = track ? track._id : "";
+    $("formModalTitle").textContent = track ? "Edit song" : "Add a song";
+    $("formSubmitBtn").textContent = track ? "Update song" : "Save song";
+    $("fTitle").value = track ? track.title : "";
+    $("fAlias").value = track && track.alias !== "N/A" ? track.alias : "";
+    $("fEra").value = track ? track.era : "JW3";
+    $("fStatus").value = track ? track.status : "Leaked";
+    $("fProducers").value = track ? track.producers : "";
+    $("fYear").value = track ? track.year : 2019;
+    $("fGrail").checked = Boolean(track?.grail);
+    $("fNotes").value = track ? track.notes : "";
+    $("addModal").showModal();
+  }
 
-      document.getElementById("deleteTrackBtn").addEventListener("click", async () => {
-        if (!selectedTrackId) return;
-        const res = await fetch(`/api/tracks/${selectedTrackId}`, {
-          method: "DELETE",
-          headers: getAdminHeaders(),
-        });
-        if (res.status === 401) {
-          sessionStorage.removeItem("admin_pin");
-          return alert("Wrong Admin PIN.");
-        }
-        trackModal.close();
-        loadTracks();
-      });
+  function press(group, button) {
+    $(group).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === button));
+  }
 
-      document.getElementById("addForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const form = e.target;
-        const fd = new FormData(form);
-        const payload = {
-          title: fd.get("title"),
-          alias: fd.get("alias"),
-          era: fd.get("era"),
-          status: fd.get("status"),
-          producers: fd.get("producers"),
-          year: fd.get("year"),
-          grail: fd.get("grail") === "on",
-          notes: fd.get("notes"),
-        };
+  async function send(url, options) {
+    try {
+      const res = await fetch(url, options);
+      if (res.status === 401) {
+        sessionStorage.removeItem("admin_pin");
+        syncAdminUI();
+        $("adminModal").close();
+        alert("Session expired or invalid Admin PIN.");
+      } else if (!res.ok) {
+        alert(`Action failed (error ${res.status}).`);
+      }
+      return res.ok;
+    } catch {
+      alert("Couldn't reach the server.");
+      return false;
+    }
+  }
 
-        const res = await fetch("/api/tracks", {
-          method: "POST",
-          headers: getAdminHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify(payload),
-        });
-        if (res.status === 401) {
-          sessionStorage.removeItem("admin_pin");
-          return alert("Wrong Admin PIN.");
-        }
-        form.reset();
-        addModal.close();
-        loadTracks();
-      });
+  // Delegated click handler
+  document.addEventListener("click", async (e) => {
+    if (e.target.tagName === "DIALOG") return e.target.close();
+    if (e.target.closest("[data-close]")) return e.target.closest("dialog").close();
 
-      document.getElementById("openAddBtn").addEventListener("click", () => addModal.showModal());
-      searchInput.addEventListener("input", debounce(loadTracks, 140));
+    // Admin list row actions
+    const adminAction = e.target.closest("[data-action]");
+    if (adminAction) {
+      const row = adminAction.closest("[data-aid]");
+      const id = row?.dataset.aid;
+      const track = allCache.get(id);
+      if (!track) return;
 
-      loadTracks();
-    })();
-  </script>
+      const act = adminAction.dataset.action;
+      if (act === "toggle-grail") {
+        if (await send(`/api/tracks/${id}`, {
+          method: "PUT",
+          headers: adminHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ grail: !track.grail })
+        })) reload();
+      } else if (act === "edit") {
+        $("adminModal").close();
+        openSongForm(track);
+      } else if (act === "delete") {
+        if (!confirm(`Delete "${track.title}"?`)) return;
+        if (await send(`/api/tracks/${id}`, { method: "DELETE", headers: adminHeaders() })) reload();
+      }
+      return;
+    }
+
+    // Admin sub-tabs
+    const atab = e.target.closest("[data-atab]");
+    if (atab) {
+      press("adminTabs", atab);
+      const isManage = atab.dataset.atab === "manage";
+      $("adminPaneManage").hidden = !isManage;
+      $("adminPaneAdd").hidden = isManage;
+      return;
+    }
+
+    const item = e.target.closest("[data-id]");
+    if (item) return openTrack(item.dataset.id);
+
+    const tab = e.target.closest("[data-nav]");
+    if (tab) {
+      nav = tab.dataset.nav;
+      press("tabs", tab);
+      $("heading").textContent = { ALL: "All songs", Released: "Discography", Leaked: "Leaks", Snippet: "Snippets", GRAILS: "Grails" }[nav];
+      return loadList();
+    }
+
+    const chip = e.target.closest("[data-era]");
+    if (chip) {
+      era = chip.dataset.era;
+      press("eras", chip);
+      loadList();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("q").focus(); }
+  });
+
+  // Admin Button Click (opens Login or Admin Panel)
+  $("adminTrigger").addEventListener("click", () => {
+    if (isAdmin) {
+      renderAdminList();
+      $("adminModal").showModal();
+    } else {
+      $("pinInput").value = "";
+      $("loginModal").showModal();
+    }
+  });
+
+  // Admin Login Submit
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pin = $("pinInput").value.trim();
+    const res = await fetch("/api/admin/verify", {
+      method: "POST",
+      headers: { "x-admin-pin": pin }
+    });
+    if (!res.ok) return alert("Wrong Admin PIN.");
+
+    sessionStorage.setItem("admin_pin", pin);
+    syncAdminUI();
+    $("loginModal").close();
+    renderAdminList();
+    $("adminModal").showModal();
+  });
+
+  // Lock Admin
+  $("lockAdminBtn").addEventListener("click", () => {
+    sessionStorage.removeItem("admin_pin");
+    syncAdminUI();
+    $("adminModal").close();
+  });
+
+  // View Sheet Edit & Delete
+  $("editFromViewBtn").addEventListener("click", () => {
+    const track = allCache.get(selected) || shown.get(selected);
+    $("trackModal").close();
+    if (track) openSongForm(track);
+  });
+
+  $("deleteBtn").addEventListener("click", async () => {
+    if (!selected || !confirm("Delete this song?")) return;
+    if (await send(`/api/tracks/${selected}`, { method: "DELETE", headers: adminHeaders() })) {
+      $("trackModal").close();
+      reload();
+    }
+  });
+
+  // Main Add / Edit Form Submit
+  $("addForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(e.target));
+    payload.grail = payload.grail === "on";
+    const editId = payload.id;
+    delete payload.id;
+
+    const url = editId ? `/api/tracks/${editId}` : "/api/tracks";
+    const method = editId ? "PUT" : "POST";
+
+    if (await send(url, { method, headers: adminHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
+      e.target.reset();
+      $("addModal").close();
+      reload();
+    }
+  });
+
+  // Admin Drawer Quick Add Form Submit
+  $("adminQuickForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(e.target));
+    payload.grail = payload.grail === "on";
+    if (await send("/api/tracks", { method: "POST", headers: adminHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
+      e.target.reset();
+      press("adminTabs", document.querySelector('[data-atab="manage"]'));
+      $("adminPaneManage").hidden = false;
+      $("adminPaneAdd").hidden = true;
+      reload();
+    }
+  });
+
+  $("openAdd").addEventListener("click", () => openSongForm(null));
+  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(loadList, 140); });
+  $("adminSearch").addEventListener("input", renderAdminList);
+
+  syncAdminUI();
+  reload();
+})();
+</script>
 </body>
 </html>
