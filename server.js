@@ -43,10 +43,6 @@ async function init() {
   if (count === 0) {
     await tracksCol.insertMany([
       { title: "Wrong Side Of The Bed (feat. Juice WRLD)", alias: "N/A", era: "WOD", producers: "Wheezy", year: 2018, dateAdded: "Dec 2, 2026", status: "Leaked", grail: false, notes: "Collaborative track recorded during WRLD On Drugs sessions." },
-      { title: "Cite", alias: "N/A", era: "JW3", producers: "Nick Mira", year: 2019, dateAdded: "Nov 25, 2026", status: "Leaked", grail: false, notes: "2019 studio recording." },
-      { title: "Info", alias: "N/A", era: "JW3", producers: "Seezyn", year: 2019, dateAdded: "Nov 25, 2026", status: "Leaked", grail: false, notes: "JW3 era track." },
-      { title: "Minute", alias: "N/A", era: "DRFL", producers: "Purps", year: 2018, dateAdded: "Nov 24, 2026", status: "Leaked", grail: false, notes: "Death Race For Love era recording." },
-      { title: "Wish Me Well", alias: "N/A", era: "JW3", producers: "Nick Mira, DT", year: 2019, dateAdded: "Nov 23, 2026", status: "Leaked", grail: true, notes: "Fan-favorite JW3 track." },
       { title: "Rental", alias: "Cha-Ching", era: "JW3", producers: "Seezyn", year: 2019, dateAdded: "Oct 12, 2026", status: "Leaked", grail: true, notes: "Samples anime soundtrack; one of the most sought-after JW3 tracks." },
       { title: "Lucid Dreams", alias: "Forget Me", era: "GB&GR", producers: "Nick Mira", year: 2017, dateAdded: "May 4, 2018", status: "Released", grail: false, notes: "Breakout single sampling Sting's 'Shape of My Heart'." },
       { title: "Call Me Whenever", alias: "N/A", era: "GB&GR", producers: "Nick Mira", year: 2018, dateAdded: "Aug 19, 2026", status: "Snippet", grail: true, notes: "Well-known 2018 studio snippet." }
@@ -56,11 +52,16 @@ async function init() {
   await tracksCol.createIndex({ era: 1, status: 1, grail: 1 });
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`999 Archive running on port ${PORT}`);
+    console.log(`winter's vault running on port ${PORT}`);
   });
 }
 
-// GET /api/tracks?q=&era=&status=&grail=
+// Verify Admin PIN
+app.post("/api/admin/verify", requireAdmin, (req, res) => {
+  res.json({ ok: true });
+});
+
+// GET /api/tracks
 app.get("/api/tracks", async (req, res) => {
   try {
     const { q = "", era = "ALL", status = "ALL", grail = "ALL" } = req.query;
@@ -118,6 +119,31 @@ app.post("/api/tracks", requireAdmin, async (req, res) => {
     res.status(201).json({ ...doc, _id: result.insertedId });
   } catch (err) {
     res.status(500).json({ error: "Failed to add track" });
+  }
+});
+
+// PUT /api/tracks/:id (Edit track or toggle grail)
+app.put("/api/tracks/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: "Invalid track ID" });
+    }
+
+    const { title, alias, era, producers, year, status, grail, notes } = req.body;
+    const update = {};
+    if (title !== undefined) update.title = String(title).trim();
+    if (alias !== undefined) update.alias = String(alias || "N/A").trim();
+    if (era !== undefined) update.era = String(era).trim();
+    if (producers !== undefined) update.producers = String(producers || "Unknown").trim();
+    if (year !== undefined) update.year = Number(year) || 2019;
+    if (status !== undefined) update.status = String(status).trim();
+    if (grail !== undefined) update.grail = Boolean(grail);
+    if (notes !== undefined) update.notes = String(notes).trim();
+
+    await tracksCol.updateOne({ _id: new ObjectId(req.params.id) }, { $set: update });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to update track" });
   }
 });
 
