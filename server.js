@@ -60,6 +60,21 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+// Allows either Admin PIN OR a logged-in user with isEditor === true
+async function requireEditorOrAdmin(req, res, next) {
+  if (ADMIN_PIN && req.headers["x-admin-pin"] === ADMIN_PIN) {
+    req.isFullAdmin = true;
+    return next();
+  }
+  const user = await getUserFromReq(req);
+  if (user && user.isEditor) {
+    req.user = user;
+    req.isFullAdmin = false;
+    return next();
+  }
+  return res.status(401).json({ error: "Editor or Admin access required" });
+}
+
 function computeLevel(xp) {
   const level = Math.min(99, Math.floor(xp / 100) + 1);
   const currentLevelXp = xp % 100;
@@ -93,7 +108,7 @@ async function evaluateUserProgress(user) {
   if (gbgrCount >= 3) unlocked.add("GB&GR Loyalist");
   if (socialMax >= 3) unlocked.add("Social Butterfly");
   if (witnessedCount >= 1) unlocked.add("Grail Witness");
-  if (user.isVerified || (user.historianPoints || 0) >= 1) unlocked.add("Historian");
+  if (user.isVerified || user.isEditor || (user.historianPoints || 0) >= 1) unlocked.add("Historian");
 
   const progressMap = {
     Newcomer: 1,
@@ -113,7 +128,6 @@ async function evaluateUserProgress(user) {
     ? user.badge
     : unlockedList[unlockedList.length - 1] || "Newcomer";
 
-  // XP calculation: 25 XP per Grail, 40 XP per unlocked badge, 20 XP per follower, 100 XP per witnessed Grail
   const xp =
     grailTracks.length * 25 +
     unlockedList.length * 40 +
@@ -164,6 +178,7 @@ function sanitizeUser(u) {
     favoriteSongId: u.favoriteSongId || "",
     isPrivate: Boolean(u.isPrivate),
     isVerified: Boolean(u.isVerified),
+    isEditor: Boolean(u.isEditor),
     grails: u.grails || [],
     following: u.following || [],
     followers: u.followers || [],
@@ -421,6 +436,19 @@ app.post("/api/auth/signup", async (req, res) => {
       return res.status(409).json({ error: "Username already taken." });
     }
 
+    // Automatically follow "winter" if the account exists and the new user isn't "winter"
+    const initialFollowing = [];
+    if (usernameLower !== "winter") {
+      const winterUser = await usersCol.findOne({ usernameLower: "winter" });
+      if (winterUser) {
+        initialFollowing.push("winter");
+        await usersCol.updateOne(
+          { _id: winterUser._id },
+          { $addToSet: { followers: usernameLower } }
+        );
+      }
+    }
+
     const userDoc = {
       username,
       usernameLower,
@@ -434,10 +462,11 @@ app.post("/api/auth/signup", async (req, res) => {
       favoriteEra: "JW3",
       favoriteSongId: "",
       isPrivate: false,
-      isVerified: false,
+      isVerified: usernameLower === "winter",
+      isEditor: usernameLower === "winter",
       passwordHash: hashPassword(password),
       grails: [],
-      following: [],
+      following: initialFollowing,
       followers: [],
       alerts: [],
       createdAt: new Date(),
@@ -525,6 +554,7 @@ app.get("/api/users/public/:username", async (req, res) => {
         favoriteSong: favoriteSong ? { _id: favoriteSong._id, title: favoriteSong.title, era: favoriteSong.era } : null,
         isPrivate: Boolean(user.isPrivate),
         isVerified: Boolean(user.isVerified),
+        isEditor: Boolean(user.isEditor),
         joined: joinedStr,
         grailCount: (user.grails || []).length,
         followersCount: (user.followers || []).length,
@@ -619,7 +649,7 @@ app.put("/api/users/profile", requireUser, async (req, res) => {
   }
 });
 
-// Admin: Grant Verified Archivist / Historian Status
+// Admin: Grant Verified Archivist Status
 app.post("/api/admin/users/verify", requireAdmin, async (req, res) => {
   try {
     const usernameLower = String(req.body.username || "").trim().toLowerCase();
@@ -638,6 +668,28 @@ app.post("/api/admin/users/verify", requireAdmin, async (req, res) => {
     res.json({ ok: true, username: user.username, isVerified: nextVerified });
   } catch {
     res.status(500).json({ error: "Failed to verify user" });
+  }
+});
+
+// Admin: Grant / Revoke Editor Role (Required to see & use the Editor Panel)
+app.post("/api/admin/users/editor", requireAdmin, async (req, res) => {
+  try {
+    const usernameLower = String(req.body.username || "").trim().toLowerCase();
+    const user = await usersCol.findOne({ usernameLower });
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const nextEditor = !user.isEditor;
+    await usersCol.updateOne(
+      { _id: user._id },
+      {
+        $set: { isEditor: nextEditor },
+        $inc: { historianPoints: nextEditor ? 1 : 0 },
+      }
+    );
+    await evaluateUserProgress(await usersCol.findOne({ _id: user._id }));
+    res.json({ ok: true, username: user.username, isEditor: nextEditor });
+  } catch {
+    res.status(500).json({ error: "Failed to update editor role" });
   }
 });
 
@@ -727,7 +779,8 @@ app.get("/api/tracks", async (req, res) => {
   }
 });
 
-app.post("/api/tracks", requireAdmin, async (req, res) => {
+// Editors & Admins can add tracks
+app.post("/api/tracks", requireEditorOrAdmin, async (req, res) => {
   try {
     const b = req.body;
     if (!b.title || !b.era || !b.status) {
@@ -776,7 +829,8 @@ app.post("/api/tracks", requireAdmin, async (req, res) => {
   }
 });
 
-app.put("/api/tracks/:id", requireAdmin, async (req, res) => {
+// Editors & Admins can edit tracks
+app.put("/api/tracks/:id", requireEditorOrAdmin, async (req, res) => {
   try {
     if (!ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ error: "Invalid track ID" });
@@ -815,7 +869,6 @@ app.put("/api/tracks/:id", requireAdmin, async (req, res) => {
 
     await tracksCol.updateOne({ _id: existing._id }, { $set: update });
 
-    // Trigger Grail Alert + "Grail Witness" Achievement if an unsurfaced song became Obtained or Released
     const wasUnsurfaced = existing.status === "Snippet" || existing.status === "Unsurfaced";
     const nowSurfaced = update.status === "Obtained" || update.status === "Released";
 
@@ -846,6 +899,7 @@ app.put("/api/tracks/:id", requireAdmin, async (req, res) => {
   }
 });
 
+// Only Full Admin PIN can delete tracks
 app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
   try {
     if (!ObjectId.isValid(req.params.id)) {
