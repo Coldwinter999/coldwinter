@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>999 Archive — Discography Tracker</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --surface: #12141d;
+      --surface-hover: #1a1d2a;
+      --border: #25293a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.25);
+      --released: #10b981;
+      --unreleased: #f59e0b;
+      --snippet: #3b82f6;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 1150px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+    h1 span { color: var(--accent); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+      .controls input { grid-column: 1 / -1; }
+    }
+
+    input, select, textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+    th {
+      background: #0e1017;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); }
+    tbody tr { cursor: pointer; transition: background 0.1s; }
+    tbody tr:hover { background: var(--surface-hover); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-released { background: rgba(16, 185, 129, 0.15); color: var(--released); }
+    .badge-unreleased { background: rgba(245, 158, 11, 0.15); color: var(--unreleased); }
+    .badge-snippet { background: rgba(59, 130, 246, 0.15); color: var(--snippet); }
+
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 520px;
+      width: 92%;
+      margin: auto;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      font-size: 0.875rem;
+    }
+    .meta-item span { display: block; color: var(--muted); font-size: 0.75rem; }
+
+    .form-grid { display: grid; gap: 0.75rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1><span>999</span> Discography Tracker</h1>
+        <p style="color: var(--muted); font-size: 0.88rem;">Eras, producers & recording metadata index</p>
+      </div>
+      <div class="header-actions">
+        <div class="stat-pill">Showing: <strong id="countDisplay">0</strong></div>
+        <button class="btn btn-secondary" id="exportJsonBtn">Export JSON</button>
+        <button class="btn btn-secondary" id="openBulkBtn">Bulk Import</button>
+        <button class="btn" id="openAddBtn">+ Add Track</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Search title, alt title, or producer..." autocomplete="off" />
+      <select id="eraFilter">
+        <option value="ALL">All Eras</option>
+        <option value="GB&GR">GB&GR</option>
+        <option value="WOD">WRLD On Drugs</option>
+        <option value="DRFL">Death Race For Love</option>
+        <option value="JW3">JW3 / Outsiders</option>
+        <option value="LND">Legends Never Die</option>
+        <option value="FD">Fighting Demons</option>
+        <option value="TPNE">The Party Never Ends</option>
+      </select>
+      <select id="statusFilter">
+        <option value="ALL">All Statuses</option>
+        <option value="Released">Released</option>
+        <option value="Unreleased">Unreleased</option>
+        <option value="Snippet">Snippet</option>
+      </select>
+      <select id="sortFilter">
+        <option value="year_desc">Newest First</option>
+        <option value="year_asc">Oldest First</option>
+        <option value="title_asc">Title (A–Z)</option>
+        <option value="title_desc">Title (Z–A)</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Track Title</th>
+            <th>Era</th>
+            <th>Producer(s)</th>
+            <th>Year</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="trackTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Track Details Modal -->
+  <dialog id="trackModal">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle" style="font-size: 1.25rem;"></h2>
+        <p id="modalAlias" style="color: var(--muted); font-size: 0.85rem;"></p>
+      </div>
+      <button class="close-btn" data-close="trackModal">&times;</button>
+    </div>
+    <p id="modalNotes" style="font-size: 0.9rem; color: #cbd5e1;"></p>
+    <div class="meta-grid">
+      <div class="meta-item"><span>Era</span><strong id="modalEra"></strong></div>
+      <div class="meta-item"><span>Status</span><strong id="modalStatus"></strong></div>
+      <div class="meta-item"><span>Producer(s)</span><strong id="modalProducers"></strong></div>
+      <div class="meta-item"><span>Recorded</span><strong id="modalYear"></strong></div>
+    </div>
+    <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+      <button class="btn btn-danger" id="deleteTrackBtn">Delete Track</button>
+    </div>
+  </dialog>
+
+  <!-- Add Single Track Modal -->
+  <dialog id="addModal">
+    <div class="modal-header">
+      <h2 style="font-size: 1.15rem;">Add Track</h2>
+      <button class="close-btn" data-close="addModal">&times;</button>
+    </div>
+    <form id="addForm" class="form-grid">
+      <input name="title" placeholder="Track Title (e.g. K Like a Russian)" required />
+      <input name="alias" placeholder="Alt Title / Alias (optional)" />
+      <div class="form-row">
+        <select name="era" required>
+          <option value="GB&GR">GB&GR</option>
+          <option value="WOD">WOD</option>
+          <option value="DRFL">DRFL</option>
+          <option value="JW3" selected>JW3</option>
+          <option value="LND">LND</option>
+          <option value="FD">FD</option>
+          <option value="TPNE">TPNE</option>
+        </select>
+        <select name="status" required>
+          <option value="Unreleased">Unreleased</option>
+          <option value="Released">Released</option>
+          <option value="Snippet">Snippet</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <input name="producers" placeholder="Producer(s) (e.g. Nick Mira)" />
+        <input name="year" type="number" value="2019" min="2015" max="2026" />
+      </div>
+      <textarea name="notes" rows="3" placeholder="Session notes, sample details..."></textarea>
+      <button type="submit" class="btn">Save Track</button>
+    </form>
+  </dialog>
+
+  <!-- Bulk Import Modal -->
+  <dialog id="bulkModal">
+    <div class="modal-header">
+      <h2 style="font-size: 1.15rem;">Bulk JSON Import</h2>
+      <button class="close-btn" data-close="bulkModal">&times;</button>
+    </div>
+    <form id="bulkForm" class="form-grid">
+      <p style="font-size: 0.82rem; color: var(--muted);">
+        Paste a JSON array of track objects (<code>title</code>, <code>era</code>, <code>producers</code>, <code>year</code>, <code>status</code>, <code>notes</code>):
+      </p>
+      <textarea id="bulkInput" rows="8" placeholder='[{"title": "Coraline", "era": "JW3", "producers": "Nick Mira", "year": 2019, "status": "Unreleased"}]' required></textarea>
+      <button type="submit" class="btn">Import Tracks</button>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      const trackMap = new Map();
+      let currentTracks = [];
+      let activeController = null;
+      let selectedTrackId = null;
+
+      const tbody = document.getElementById("trackTableBody");
+      const searchInput = document.getElementById("searchInput");
+      const eraFilter = document.getElementById("eraFilter");
+      const statusFilter = document.getElementById("statusFilter");
+      const sortFilter = document.getElementById("sortFilter");
+      const countDisplay = document.getElementById("countDisplay");
+
+      const trackModal = document.getElementById("trackModal");
+      const addModal = document.getElementById("addModal");
+      const bulkModal = document.getElementById("bulkModal");
+
+      function debounce(fn, delay = 150) {
+        let timer = null;
+        return (...args) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn(...args), delay);
+        };
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getAdminHeaders(extra = {}) {
+        let pin = sessionStorage.getItem("admin_pin");
+        if (!pin) {
+          pin = prompt("Enter Admin PIN (leave blank if none set):") || "";
+          if (pin) sessionStorage.setItem("admin_pin", pin);
+        }
+        return { ...extra, "x-admin-pin": pin };
+      }
+
+      function renderTable(items) {
+        if (!items.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No tracks match your filters.</td></tr>`;
+          countDisplay.textContent = "0";
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < items.length; i++) {
+          const t = items[i];
+          const tr = document.createElement("tr");
+          tr.dataset.id = t._id;
+
+          const badgeClass =
+            t.status === "Released" ? "badge-released" :
+            t.status === "Unreleased" ? "badge-unreleased" : "badge-snippet";
+
+          tr.innerHTML = `
+            <td><strong>${escapeHTML(t.title)}</strong></td>
+            <td>${escapeHTML(t.era)}</td>
+            <td style="color: var(--muted);">${escapeHTML(t.producers)}</td>
+            <td>${escapeHTML(t.year)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHTML(t.status)}</span></td>
+          `;
+          fragment.appendChild(tr);
+        }
+
+        tbody.replaceChildren(fragment);
+        countDisplay.textContent = items.length;
+      }
+
+      async function loadTracks() {
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+
+        const params = new URLSearchParams({
+          q: searchInput.value.trim(),
+          era: eraFilter.value,
+          status: statusFilter.value,
+          sort: sortFilter.value,
+        });
+
+        try {
+          const res = await fetch(`/api/tracks?${params}`, { signal: activeController.signal });
+          const tracks = await res.json();
+          currentTracks = tracks;
+          trackMap.clear();
+          for (let i = 0; i < tracks.length; i++) {
+            trackMap.set(tracks[i]._id, tracks[i]);
+          }
+          renderTable(tracks);
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Waking up server or connection failed...</td></tr>`;
+          }
+        }
+      }
+
+      // Single delegated click listener for all rows
+      tbody.addEventListener("click", (e) => {
+        const row = e.target.closest("tr");
+        if (!row || !row.dataset.id) return;
+        const track = trackMap.get(row.dataset.id);
+        if (!track) return;
+
+        selectedTrackId = track._id;
+        document.getElementById("modalTitle").textContent = track.title;
+        document.getElementById("modalAlias").textContent =
+          track.alias && track.alias !== "N/A" ? `Alt title: ${track.alias}` : "";
+        document.getElementById("modalNotes").textContent = track.notes || "No notes added.";
+        document.getElementById("modalEra").textContent = track.era;
+        document.getElementById("modalStatus").textContent = track.status;
+        document.getElementById("modalProducers").textContent = track.producers;
+        document.getElementById("modalYear").textContent = track.year;
+        trackModal.showModal();
+      });
+
+      // Single delegated listener for closing modals
+      document.addEventListener("click", (e) => {
+        const closeTarget = e.target.dataset?.close;
+        if (closeTarget) document.getElementById(closeTarget)?.close();
+        if (e.target.tagName === "DIALOG") e.target.close();
+      });
+
+      document.getElementById("deleteTrackBtn").addEventListener("click", async () => {
+        if (!selectedTrackId) return;
+        const res = await fetch(`/api/tracks/${selectedTrackId}`, {
+          method: "DELETE",
+          headers: getAdminHeaders(),
+        });
+        if (res.status === 401) {
+          sessionStorage.removeItem("admin_pin");
+          return alert("Wrong Admin PIN.");
+        }
+        trackModal.close();
+        loadTracks();
+      });
+
+      document.getElementById("addForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const data = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch("/api/tracks", {
+          method: "POST",
+          headers: getAdminHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify(data),
+        });
+        if (res.status === 401) {
+          sessionStorage.removeItem("admin_pin");
+          return alert("Wrong Admin PIN.");
+        }
+        form.reset();
+        addModal.close();
+        loadTracks();
+      });
+
+      document.getElementById("bulkForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const raw = document.getElementById("bulkInput").value;
+        try {
+          JSON.parse(raw);
+        } catch {
+          return alert("Invalid JSON format.");
+        }
+        const res = await fetch("/api/tracks/bulk", {
+          method: "POST",
+          headers: getAdminHeaders({ "Content-Type": "application/json" }),
+          body: raw,
+        });
+        if (res.status === 401) {
+          sessionStorage.removeItem("admin_pin");
+          return alert("Wrong Admin PIN.");
+        }
+        const result = await res.json();
+        if (!res.ok) return alert(result.error || "Import failed");
+        alert(`Imported ${result.insertedCount} tracks!`);
+        document.getElementById("bulkInput").value = "";
+        bulkModal.close();
+        loadTracks();
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const clean = currentTracks.map(({ _id, ...rest }) => rest);
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "juice-wrld-tracks.json";
+        a.click();
+        URL.revokeObjectURL(url); // Immediately free blob memory
+      });
+
+      document.getElementById("openAddBtn").addEventListener("click", () => addModal.showModal());
+      document.getElementById("openBulkBtn").addEventListener("click", () => bulkModal.showModal());
+
+      searchInput.addEventListener("input", debounce(loadTracks, 150));
+      eraFilter.addEventListener("change", loadTracks);
+      statusFilter.addEventListener("change", loadTracks);
+      sortFilter.addEventListener("change", loadTracks);
+
+      loadTracks();
+    })();
+  </script>
+</body>
+</html>
