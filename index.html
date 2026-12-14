@@ -3,114 +3,436 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>999 Archive — Discography Tracker</title>
+  <title>999 Archive — Every Juice WRLD Song</title>
   <style>
     :root {
-      --bg: #090a0f;
-      --surface: #12141d;
-      --surface-hover: #1a1d2a;
-      --border: #25293a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #8b5cf6;
-      --accent-glow: rgba(139, 92, 246, 0.25);
-      --released: #10b981;
-      --unreleased: #f59e0b;
-      --snippet: #3b82f6;
+      --bg-main: #0c0d10;
+      --bg-sidebar: #111216;
+      --bg-topbar: #0e0f13;
+      --surface: #15171e;
+      --surface-hover: #1d202a;
+      --border: #1f222d;
+      --text: #f3f4f6;
+      --muted: #8b92a5;
+      --purple: #7c5dfa;
+      --purple-soft: rgba(124, 93, 250, 0.16);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
       --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg-main);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-      padding: 2rem 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .container { max-width: 1150px; margin: 0 auto; }
-
-    header {
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border);
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      padding: 1rem 0.75rem;
     }
 
-    h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
-    h1 span { color: var(--accent); }
-
-    .header-actions {
+    .brand {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.65rem;
+      padding: 0.35rem 0.5rem 1.25rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
     }
 
-    .stat-pill {
+    .brand-badge {
+      background: var(--purple);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 0.25rem 0.45rem;
+      border-radius: 7px;
+    }
+
+    .nav-section { margin-bottom: 1.25rem; }
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 0.65rem 0.45rem;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      text-align: left;
+    }
+
+    .nav-item:hover { background: var(--surface); color: #fff; }
+    .nav-item.active { background: var(--surface-hover); color: #fff; font-weight: 600; }
+    .nav-item-left { display: flex; align-items: center; gap: 0.6rem; }
+    .nav-chevron { color: var(--muted); font-size: 0.8rem; }
+
+    .profile-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 0.45rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      color: var(--muted);
+      border-radius: 10px;
+      padding: 0.6rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .btn {
-      background: var(--accent);
+    .profile-info { display: flex; align-items: center; gap: 0.6rem; }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), #3b82f6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.75rem;
+    }
+    .profile-name { font-size: 0.82rem; font-weight: 700; }
+    .profile-sub { font-size: 0.7rem; color: var(--muted); }
+    .streak-pill {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+    }
+
+    /* Main Area */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 58px;
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      gap: 1rem;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .breadcrumb span { color: var(--muted); }
+
+    .search-box {
+      flex: 1;
+      max-width: 440px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.48rem 3.5rem 0.48rem 2.1rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--purple); }
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+    .kbd-hint {
+      position: absolute;
+      right: 0.65rem;
+      background: #1e212b;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.7rem;
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .live-count {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .btn-add {
+      background: var(--purple);
       color: #fff;
       border: none;
-      padding: 0.5rem 0.95rem;
+      padding: 0.45rem 0.85rem;
       border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 600;
-      font-size: 0.875rem;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
-    .btn:hover { opacity: 0.9; }
-    .btn-secondary {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--danger);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
+    .btn-add:hover { opacity: 0.92; }
 
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-    }
-
-    @media (max-width: 768px) {
-      .controls { grid-template-columns: 1fr 1fr; }
-      .controls input { grid-column: 1 / -1; }
-    }
-
-    input, select, textarea {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.6rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      outline: none;
+    /* Content Container */
+    .content {
+      max-width: 1120px;
       width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.75rem 3rem;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+
+    .page-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
     }
+
+    .hero-title {
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 580px;
+      line-height: 1.5;
+      margin-bottom: 1.65rem;
+    }
+
+    /* Featured Gradient Spotlight Banner */
+    .spotlight-card {
+      background: linear-gradient(125deg, #162447 0%, #141b2d 45%, #11131a 100%);
+      border: 1px solid #232b42;
+      border-radius: 16px;
+      padding: 1.35rem;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .spotlight-main {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .cover-art {
+      width: 155px;
+      height: 155px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 30%, #4f46e5, #1e1b4b 75%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.85rem;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .cover-art-top {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.75);
+      text-transform: uppercase;
+    }
+
+    .cover-art-title {
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #fff;
+    }
+
+    .spotlight-info-date {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      margin-bottom: 0.35rem;
+    }
+
+    .spotlight-track-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+      cursor: pointer;
+    }
+    .spotlight-track-title:hover { text-decoration: underline; }
+
+    .spotlight-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .pill-era {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .pill-status {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .status-Leaked { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .status-Released { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .status-Snippet { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+
+    /* Also New Right Panel */
+    .also-new {
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
+      padding-left: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .also-new-header {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .also-new-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .also-new-item:hover { background: rgba(255, 255, 255, 0.06); }
+
+    .mini-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #312e81, #1e293b);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #c7d2fe;
+      flex-shrink: 0;
+    }
+
+    .also-new-title { font-size: 0.84rem; font-weight: 700; color: #f8fafc; }
+    .also-new-date { font-size: 0.72rem; color: var(--muted); }
+
+    /* Era Filter Pills + Catalog Table */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .era-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip:hover { color: #fff; border-color: #363b4e; }
+    .chip.active { background: var(--purple-soft); border-color: var(--purple); color: #fff; }
 
     .table-wrap {
       background: var(--surface);
@@ -119,13 +441,13 @@
       overflow-x: auto;
     }
 
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
     th {
-      background: #0e1017;
+      background: #101218;
       color: var(--muted);
+      font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
-      font-size: 0.72rem;
       letter-spacing: 0.05em;
       padding: 0.8rem 1rem;
       border-bottom: 1px solid var(--border);
@@ -135,24 +457,14 @@
     tbody tr:hover { background: var(--surface-hover); }
     tbody tr:last-child td { border-bottom: none; }
 
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .badge-released { background: rgba(16, 185, 129, 0.15); color: var(--released); }
-    .badge-unreleased { background: rgba(245, 158, 11, 0.15); color: var(--unreleased); }
-    .badge-snippet { background: rgba(59, 130, 246, 0.15); color: var(--snippet); }
-
+    /* Modals */
     dialog {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 1.5rem;
-      max-width: 520px;
+      max-width: 480px;
       width: 92%;
       margin: auto;
     }
@@ -164,96 +476,184 @@
       align-items: start;
       margin-bottom: 1rem;
     }
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 1.4rem;
-      line-height: 1;
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 1.35rem; cursor: pointer; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; font-size: 0.85rem; }
+    .meta-item span { display: block; color: var(--muted); font-size: 0.72rem; }
+    .form-grid { display: grid; gap: 0.75rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      margin-top: 1rem;
-      font-size: 0.875rem;
+    @media (max-width: 920px) {
+      .spotlight-card { grid-template-columns: 1fr; }
+      .also-new { border-left: none; border-top: 1px solid rgba(255,255,255,0.07); padding-left: 0; padding-top: 1rem; }
     }
-    .meta-item span { display: block; color: var(--muted); font-size: 0.75rem; }
-
-    .form-grid { display: grid; gap: 0.75rem; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+    @media (max-width: 720px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .spotlight-main { flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1><span>999</span> Discography Tracker</h1>
-        <p style="color: var(--muted); font-size: 0.88rem;">Eras, producers & recording metadata index</p>
+  <!-- Left Navigation Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-badge">999</span>
+        <span>juicewrld.archive</span>
       </div>
-      <div class="header-actions">
-        <div class="stat-pill">Showing: <strong id="countDisplay">0</strong></div>
-        <button class="btn btn-secondary" id="exportJsonBtn">Export JSON</button>
-        <button class="btn btn-secondary" id="openBulkBtn">Bulk Import</button>
-        <button class="btn" id="openAddBtn">+ Add Track</button>
+
+      <div class="nav-section">
+        <div class="nav-label">Archive</div>
+        <button class="nav-item active" data-nav="ALL">
+          <span class="nav-item-left">☰ Tracker</span>
+          <span class="nav-chevron">›</span>
+        </button>
+        <button class="nav-item" data-nav="Released">
+          <span class="nav-item-left">💿 Discography</span>
+          <span class="nav-chevron">›</span>
+        </button>
+        <button class="nav-item" data-nav="Snippet">
+          <span class="nav-item-left">🎙️ Snippets</span>
+          <span class="nav-chevron">›</span>
+        </button>
+        <button class="nav-item" data-nav="GRAILS">
+          <span class="nav-item-left">🏆 Grails</span>
+        </button>
+        <button class="nav-item" data-nav="Leaked">
+          <span class="nav-item-left">⚡ Leaks</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-info">
+        <div class="avatar">W</div>
+        <div>
+          <div class="profile-name">winter</div>
+          <div class="profile-sub">Archive Admin</div>
+        </div>
+      </div>
+      <div class="streak-pill">999</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>‹ &nbsp; ›</span>
+        <strong id="pageBreadcrumb">Home</strong>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="Search songs, producers, eras..." autocomplete="off" />
+        <span class="kbd-hint">Ctrl K</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="live-count">
+          <span class="dot"></span>
+          <span id="totalCount">0</span>
+        </div>
+        <button class="btn-add" id="openAddBtn">+ Add Song</button>
       </div>
     </header>
 
-    <div class="controls">
-      <input type="search" id="searchInput" placeholder="Search title, alt title, or producer..." autocomplete="off" />
-      <select id="eraFilter">
-        <option value="ALL">All Eras</option>
-        <option value="GB&GR">GB&GR</option>
-        <option value="WOD">WRLD On Drugs</option>
-        <option value="DRFL">Death Race For Love</option>
-        <option value="JW3">JW3 / Outsiders</option>
-        <option value="LND">Legends Never Die</option>
-        <option value="FD">Fighting Demons</option>
-        <option value="TPNE">The Party Never Ends</option>
-      </select>
-      <select id="statusFilter">
-        <option value="ALL">All Statuses</option>
-        <option value="Released">Released</option>
-        <option value="Unreleased">Unreleased</option>
-        <option value="Snippet">Snippet</option>
-      </select>
-      <select id="sortFilter">
-        <option value="year_desc">Newest First</option>
-        <option value="year_asc">Oldest First</option>
-        <option value="title_asc">Title (A–Z)</option>
-        <option value="title_desc">Title (Z–A)</option>
-      </select>
-    </div>
+    <main class="content">
+      <div class="page-meta">
+        <span id="updatedDate">Updated Dec 14, 2026</span>
+        <span id="viewCounter">Archive Database</span>
+      </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Track Title</th>
-            <th>Era</th>
-            <th>Producer(s)</th>
-            <th>Year</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="trackTableBody"></tbody>
-      </table>
-    </div>
+      <h1 class="hero-title" id="heroHeading">Every Juice WRLD song</h1>
+      <p class="hero-sub">
+        Every released song, leak, studio session and snippet, indexed with eras, producers, and session metadata.
+      </p>
+
+      <!-- Featured Spotlight Card -->
+      <section class="spotlight-card" id="spotlightSection">
+        <div class="spotlight-main">
+          <div class="cover-art">
+            <div class="cover-art-top" id="spotEraArt">999 ARCHIVE</div>
+            <div class="cover-art-title" id="spotCoverTitle">LOADING...</div>
+          </div>
+          <div>
+            <div class="spotlight-info-date" id="spotDate">Newest entry</div>
+            <h2 class="spotlight-track-title" id="spotTitle">—</h2>
+            <div class="spotlight-badges">
+              <span class="pill-era" id="spotEra">—</span>
+              <span class="pill-status" id="spotStatus">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="also-new">
+          <div class="also-new-header">Also new</div>
+          <div id="alsoNewList"></div>
+        </div>
+      </section>
+
+      <!-- Era Filter Chips -->
+      <div class="filter-bar">
+        <div class="era-chips" id="eraChips">
+          <button class="chip active" data-era="ALL">All Eras</button>
+          <button class="chip" data-era="GB&GR">GB&GR</button>
+          <button class="chip" data-era="WOD">WRLD On Drugs</button>
+          <button class="chip" data-era="DRFL">DRFL</button>
+          <button class="chip" data-era="JW3">JW3 / Outsiders</button>
+          <button class="chip" data-era="LND">Legends Never Die</button>
+          <button class="chip" data-era="FD">Fighting Demons</button>
+          <button class="chip" data-era="TPNE">TPNE</button>
+        </div>
+      </div>
+
+      <!-- Track List Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Song Title</th>
+              <th>Era</th>
+              <th>Producer(s)</th>
+              <th>Year</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="trackTableBody"></tbody>
+        </table>
+      </div>
+    </main>
   </div>
 
   <!-- Track Details Modal -->
   <dialog id="trackModal">
     <div class="modal-header">
       <div>
-        <h2 id="modalTitle" style="font-size: 1.25rem;"></h2>
-        <p id="modalAlias" style="color: var(--muted); font-size: 0.85rem;"></p>
+        <h2 id="modalTitle" style="font-size: 1.2rem;"></h2>
+        <p id="modalAlias" style="color: var(--muted); font-size: 0.82rem;"></p>
       </div>
       <button class="close-btn" data-close="trackModal">&times;</button>
     </div>
-    <p id="modalNotes" style="font-size: 0.9rem; color: #cbd5e1;"></p>
+    <p id="modalNotes" style="font-size: 0.88rem; color: #cbd5e1;"></p>
     <div class="meta-grid">
       <div class="meta-item"><span>Era</span><strong id="modalEra"></strong></div>
       <div class="meta-item"><span>Status</span><strong id="modalStatus"></strong></div>
@@ -261,18 +661,18 @@
       <div class="meta-item"><span>Recorded</span><strong id="modalYear"></strong></div>
     </div>
     <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
-      <button class="btn btn-danger" id="deleteTrackBtn">Delete Track</button>
+      <button class="btn-danger" id="deleteTrackBtn">Delete Song</button>
     </div>
   </dialog>
 
-  <!-- Add Single Track Modal -->
+  <!-- Add Track Modal -->
   <dialog id="addModal">
     <div class="modal-header">
-      <h2 style="font-size: 1.15rem;">Add Track</h2>
+      <h2 style="font-size: 1.15rem;">Add Song to Archive</h2>
       <button class="close-btn" data-close="addModal">&times;</button>
     </div>
     <form id="addForm" class="form-grid">
-      <input name="title" placeholder="Track Title (e.g. K Like a Russian)" required />
+      <input name="title" placeholder="Song Title (e.g. K Like a Russian)" required />
       <input name="alias" placeholder="Alt Title / Alias (optional)" />
       <div class="form-row">
         <select name="era" required>
@@ -285,7 +685,7 @@
           <option value="TPNE">TPNE</option>
         </select>
         <select name="status" required>
-          <option value="Unreleased">Unreleased</option>
+          <option value="Leaked">Leaked</option>
           <option value="Released">Released</option>
           <option value="Snippet">Snippet</option>
         </select>
@@ -294,45 +694,31 @@
         <input name="producers" placeholder="Producer(s) (e.g. Nick Mira)" />
         <input name="year" type="number" value="2019" min="2015" max="2026" />
       </div>
-      <textarea name="notes" rows="3" placeholder="Session notes, sample details..."></textarea>
-      <button type="submit" class="btn">Save Track</button>
-    </form>
-  </dialog>
-
-  <!-- Bulk Import Modal -->
-  <dialog id="bulkModal">
-    <div class="modal-header">
-      <h2 style="font-size: 1.15rem;">Bulk JSON Import</h2>
-      <button class="close-btn" data-close="bulkModal">&times;</button>
-    </div>
-    <form id="bulkForm" class="form-grid">
-      <p style="font-size: 0.82rem; color: var(--muted);">
-        Paste a JSON array of track objects (<code>title</code>, <code>era</code>, <code>producers</code>, <code>year</code>, <code>status</code>, <code>notes</code>):
-      </p>
-      <textarea id="bulkInput" rows="8" placeholder='[{"title": "Coraline", "era": "JW3", "producers": "Nick Mira", "year": 2019, "status": "Unreleased"}]' required></textarea>
-      <button type="submit" class="btn">Import Tracks</button>
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--muted);">
+        <input type="checkbox" name="grail" style="width: auto;" /> Mark as Grail 🏆
+      </label>
+      <textarea name="notes" rows="3" placeholder="Session info, sample details..."></textarea>
+      <button type="submit" class="btn-add" style="padding: 0.65rem;">Save to MongoDB</button>
     </form>
   </dialog>
 
   <script>
     (() => {
       const trackMap = new Map();
-      let currentTracks = [];
       let activeController = null;
       let selectedTrackId = null;
+      let spotlightTrackId = null;
+
+      let activeNav = "ALL";
+      let activeEra = "ALL";
 
       const tbody = document.getElementById("trackTableBody");
       const searchInput = document.getElementById("searchInput");
-      const eraFilter = document.getElementById("eraFilter");
-      const statusFilter = document.getElementById("statusFilter");
-      const sortFilter = document.getElementById("sortFilter");
-      const countDisplay = document.getElementById("countDisplay");
-
+      const totalCount = document.getElementById("totalCount");
       const trackModal = document.getElementById("trackModal");
       const addModal = document.getElementById("addModal");
-      const bulkModal = document.getElementById("bulkModal");
 
-      function debounce(fn, delay = 150) {
+      function debounce(fn, delay = 140) {
         let timer = null;
         return (...args) => {
           clearTimeout(timer);
@@ -357,10 +743,61 @@
         return { ...extra, "x-admin-pin": pin };
       }
 
+      function openTrackDetails(id) {
+        const track = trackMap.get(id);
+        if (!track) return;
+
+        selectedTrackId = track._id;
+        document.getElementById("modalTitle").textContent = track.title;
+        document.getElementById("modalAlias").textContent =
+          track.alias && track.alias !== "N/A" ? `Alt title: ${track.alias}` : "";
+        document.getElementById("modalNotes").textContent = track.notes || "No session notes added.";
+        document.getElementById("modalEra").textContent = track.era;
+        document.getElementById("modalStatus").textContent = track.status;
+        document.getElementById("modalProducers").textContent = track.producers;
+        document.getElementById("modalYear").textContent = track.year;
+        trackModal.showModal();
+      }
+
+      function renderSpotlight(items) {
+        if (!items.length) return;
+        const top = items[0];
+        spotlightTrackId = top._id;
+
+        document.getElementById("spotEraArt").textContent = top.era;
+        document.getElementById("spotCoverTitle").textContent = top.title.toUpperCase();
+        document.getElementById("spotDate").textContent = `${top.status} • ${top.dateAdded || top.year}`;
+        document.getElementById("spotTitle").textContent = top.title;
+        document.getElementById("spotEra").textContent = top.era;
+
+        const statusEl = document.getElementById("spotStatus");
+        statusEl.textContent = top.status;
+        statusEl.className = `pill-status status-${top.status}`;
+
+        // Render next 4 items in "Also new"
+        const alsoFrag = document.createDocumentFragment();
+        const sideItems = items.slice(1, 5);
+        for (let i = 0; i < sideItems.length; i++) {
+          const s = sideItems[i];
+          const div = document.createElement("div");
+          div.className = "also-new-item";
+          div.dataset.id = s._id;
+          div.innerHTML = `
+            <div class="mini-thumb">${escapeHTML(s.era.slice(0, 3))}</div>
+            <div>
+              <div class="also-new-title">${escapeHTML(s.title)}</div>
+              <div class="also-new-date">${escapeHTML(s.dateAdded || String(s.year))}</div>
+            </div>
+          `;
+          alsoFrag.appendChild(div);
+        }
+        document.getElementById("alsoNewList").replaceChildren(alsoFrag);
+      }
+
       function renderTable(items) {
         if (!items.length) {
-          tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No tracks match your filters.</td></tr>`;
-          countDisplay.textContent = "0";
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted);">No songs found.</td></tr>`;
+          totalCount.textContent = "0";
           return;
         }
 
@@ -370,22 +807,18 @@
           const tr = document.createElement("tr");
           tr.dataset.id = t._id;
 
-          const badgeClass =
-            t.status === "Released" ? "badge-released" :
-            t.status === "Unreleased" ? "badge-unreleased" : "badge-snippet";
-
           tr.innerHTML = `
-            <td><strong>${escapeHTML(t.title)}</strong></td>
-            <td>${escapeHTML(t.era)}</td>
+            <td><strong>${escapeHTML(t.title)}</strong> ${t.grail ? "🏆" : ""}</td>
+            <td><span class="pill-era">${escapeHTML(t.era)}</span></td>
             <td style="color: var(--muted);">${escapeHTML(t.producers)}</td>
             <td>${escapeHTML(t.year)}</td>
-            <td><span class="badge ${badgeClass}">${escapeHTML(t.status)}</span></td>
+            <td><span class="pill-status status-${escapeHTML(t.status)}">${escapeHTML(t.status)}</span></td>
           `;
           fragment.appendChild(tr);
         }
 
         tbody.replaceChildren(fragment);
-        countDisplay.textContent = items.length;
+        totalCount.textContent = items.length;
       }
 
       async function loadTracks() {
@@ -394,51 +827,78 @@
 
         const params = new URLSearchParams({
           q: searchInput.value.trim(),
-          era: eraFilter.value,
-          status: statusFilter.value,
-          sort: sortFilter.value,
+          era: activeEra,
+          status: activeNav === "GRAILS" ? "ALL" : activeNav,
+          grail: activeNav === "GRAILS" ? "true" : "ALL",
         });
 
         try {
           const res = await fetch(`/api/tracks?${params}`, { signal: activeController.signal });
           const tracks = await res.json();
-          currentTracks = tracks;
+
           trackMap.clear();
           for (let i = 0; i < tracks.length; i++) {
             trackMap.set(tracks[i]._id, tracks[i]);
           }
+
+          renderSpotlight(tracks);
           renderTable(tracks);
         } catch (err) {
-          if (err.name !== "AbortError") {
-            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Waking up server or connection failed...</td></tr>`;
-          }
+          if (err.name !== "AbortError") console.error(err);
         }
       }
 
-      // Single delegated click listener for all rows
-      tbody.addEventListener("click", (e) => {
-        const row = e.target.closest("tr");
-        if (!row || !row.dataset.id) return;
-        const track = trackMap.get(row.dataset.id);
-        if (!track) return;
-
-        selectedTrackId = track._id;
-        document.getElementById("modalTitle").textContent = track.title;
-        document.getElementById("modalAlias").textContent =
-          track.alias && track.alias !== "N/A" ? `Alt title: ${track.alias}` : "";
-        document.getElementById("modalNotes").textContent = track.notes || "No notes added.";
-        document.getElementById("modalEra").textContent = track.era;
-        document.getElementById("modalStatus").textContent = track.status;
-        document.getElementById("modalProducers").textContent = track.producers;
-        document.getElementById("modalYear").textContent = track.year;
-        trackModal.showModal();
+      // Ctrl+K shortcut focuses top search bar
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          searchInput.focus();
+        }
       });
 
-      // Single delegated listener for closing modals
+      // Delegated clicks for table, "Also new", sidebar nav, era chips, and modals
       document.addEventListener("click", (e) => {
         const closeTarget = e.target.dataset?.close;
-        if (closeTarget) document.getElementById(closeTarget)?.close();
-        if (e.target.tagName === "DIALOG") e.target.close();
+        if (closeTarget) return document.getElementById(closeTarget)?.close();
+        if (e.target.tagName === "DIALOG") return e.target.close();
+
+        const row = e.target.closest("tr[data-id]");
+        if (row) return openTrackDetails(row.dataset.id);
+
+        const alsoItem = e.target.closest(".also-new-item[data-id]");
+        if (alsoItem) return openTrackDetails(alsoItem.dataset.id);
+
+        if (e.target.id === "spotTitle" && spotlightTrackId) {
+          return openTrackDetails(spotlightTrackId);
+        }
+
+        const navBtn = e.target.closest(".nav-item[data-nav]");
+        if (navBtn) {
+          document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+          navBtn.classList.add("active");
+          activeNav = navBtn.dataset.nav;
+
+          const titles = {
+            ALL: ["Home", "Every Juice WRLD song"],
+            Released: ["Discography", "Officially Released Songs"],
+            Snippet: ["Snippets", "Studio & Live Snippets"],
+            GRAILS: ["Grails", "Community Grails"],
+            Leaked: ["Leaks", "Unreleased & Leaked Tracks"],
+          };
+          const [crumb, heading] = titles[activeNav] || ["Home", "Every Juice WRLD song"];
+          document.getElementById("pageBreadcrumb").textContent = crumb;
+          document.getElementById("heroHeading").textContent = heading;
+          loadTracks();
+          return;
+        }
+
+        const chip = e.target.closest(".chip[data-era]");
+        if (chip) {
+          document.querySelectorAll(".chip").forEach((el) => el.classList.remove("active"));
+          chip.classList.add("active");
+          activeEra = chip.dataset.era;
+          loadTracks();
+        }
       });
 
       document.getElementById("deleteTrackBtn").addEventListener("click", async () => {
@@ -458,11 +918,22 @@
       document.getElementById("addForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const form = e.target;
-        const data = Object.fromEntries(new FormData(form).entries());
+        const fd = new FormData(form);
+        const payload = {
+          title: fd.get("title"),
+          alias: fd.get("alias"),
+          era: fd.get("era"),
+          status: fd.get("status"),
+          producers: fd.get("producers"),
+          year: fd.get("year"),
+          grail: fd.get("grail") === "on",
+          notes: fd.get("notes"),
+        };
+
         const res = await fetch("/api/tracks", {
           method: "POST",
           headers: getAdminHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify(data),
+          body: JSON.stringify(payload),
         });
         if (res.status === 401) {
           sessionStorage.removeItem("admin_pin");
@@ -473,49 +944,8 @@
         loadTracks();
       });
 
-      document.getElementById("bulkForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const raw = document.getElementById("bulkInput").value;
-        try {
-          JSON.parse(raw);
-        } catch {
-          return alert("Invalid JSON format.");
-        }
-        const res = await fetch("/api/tracks/bulk", {
-          method: "POST",
-          headers: getAdminHeaders({ "Content-Type": "application/json" }),
-          body: raw,
-        });
-        if (res.status === 401) {
-          sessionStorage.removeItem("admin_pin");
-          return alert("Wrong Admin PIN.");
-        }
-        const result = await res.json();
-        if (!res.ok) return alert(result.error || "Import failed");
-        alert(`Imported ${result.insertedCount} tracks!`);
-        document.getElementById("bulkInput").value = "";
-        bulkModal.close();
-        loadTracks();
-      });
-
-      document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const clean = currentTracks.map(({ _id, ...rest }) => rest);
-        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "juice-wrld-tracks.json";
-        a.click();
-        URL.revokeObjectURL(url); // Immediately free blob memory
-      });
-
       document.getElementById("openAddBtn").addEventListener("click", () => addModal.showModal());
-      document.getElementById("openBulkBtn").addEventListener("click", () => bulkModal.showModal());
-
-      searchInput.addEventListener("input", debounce(loadTracks, 150));
-      eraFilter.addEventListener("change", loadTracks);
-      statusFilter.addEventListener("change", loadTracks);
-      sortFilter.addEventListener("change", loadTracks);
+      searchInput.addEventListener("input", debounce(loadTracks, 140));
 
       loadTracks();
     })();
