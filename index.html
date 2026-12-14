@@ -28,12 +28,12 @@ button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .snav-btn[aria-pressed="true"] .snav-count{color:var(--violet)}
 .alert-badge{background:var(--warn);color:#000;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px}
 
-/* Profile Card in Sidenav (only gear SVG button opens settings) */
+/* Profile Card in Sidenav */
 .user-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden}
 .user-profile-link{background:none;border:0;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;flex:1}
 .user-profile-link:hover .uname{color:var(--violet)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--violet);color:#000;font-weight:700;font-size:12px;display:grid;place-items:center;flex-shrink:0}
-.uname{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uname{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
 .usub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .settings-gear-btn{background:none;border:1px solid transparent;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;color:var(--dim);flex-shrink:0}
 .settings-gear-btn:hover{background:var(--hover);border-color:var(--line2);color:var(--text)}
@@ -57,7 +57,7 @@ body.nav-collapsed .shell{margin-left:64px}
 
 /* Main Content Shell */
 .shell{margin-left:240px;flex:1;min-width:0;display:flex;flex-direction:column;transition:margin-left .2s ease}
-.wrap{max-width:1120px;width:100%;margin:0 auto;padding:0 28px}
+.wrap{max-width:1140px;width:100%;margin:0 auto;padding:0 28px}
 
 .bar{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
@@ -79,21 +79,41 @@ h1{font-size:34px;letter-spacing:-.035em;margin-top:32px}
 h2{font-size:14px;font-weight:600}
 .sub{color:var(--dim);margin:24px 0 10px}
 
-/* Public Profile View Card */
+/* Verified Archivist Checkmark */
+.v-check{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--info);color:#000;font-size:10px;font-weight:800;flex-shrink:0}
+
+/* Public Profile View Card & Stats */
 .pub-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
 .pub-left{display:flex;align-items:center;gap:16px}
-.pub-avatar{width:56px;height:56px;border-radius:50%;font-size:22px;font-weight:700;color:#000;display:grid;place-items:center}
-.user-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(167,139,250,.15);color:var(--violet);border:1px solid rgba(167,139,250,.3);margin-left:8px;vertical-align:middle}
+.pub-avatar{width:60px;height:60px;border-radius:50%;font-size:24px;font-weight:700;color:#000;display:grid;place-items:center;flex-shrink:0}
+.user-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(167,139,250,.15);color:var(--violet);border:1px solid rgba(167,139,250,.3);margin-left:8px;vertical-align:middle}
+.lvl-pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(61,220,151,.14);color:var(--ok);border:1px solid rgba(61,220,151,.3);margin-left:6px;vertical-align:middle}
 .pub-badges-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.mini-pill{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line2);color:var(--dim)}
+.mini-pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line2);color:var(--dim);position:relative;cursor:default}
 
-/* Achievement Selector Cards in Settings */
+/* Badge Tooltip Popup */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(4px);background:#18181c;color:var(--text);border:1px solid var(--line2);padding:5px 9px;border-radius:8px;font-size:11px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.pub-stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.pub-stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pub-stat span{display:block;font-size:11px;color:var(--dim)}
+.pub-stat strong{font-size:16px;font-weight:600;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Achievement Selector Cards & Progress Bars in Settings */
+.lvl-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:4px}
+.lvl-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px}
+.prog-track{width:100%;height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;background:var(--violet);border-radius:999px;transition:width .25s ease}
+
 .ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .ach-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;text-align:left;display:flex;flex-direction:column;gap:2px}
 .ach-card.unlocked:hover{border-color:var(--violet)}
 .ach-card.equipped{border-color:var(--violet);background:rgba(167,139,250,.1)}
-.ach-card.locked{opacity:.45;cursor:not-allowed}
-.ach-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:12px}
+.ach-card.locked{opacity:.65;cursor:not-allowed}
+.ach-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:12px;gap:4px}
+.ach-rarity{font-size:10px;color:var(--ok);font-weight:500}
 .ach-desc{font-size:11px;color:var(--dim)}
 
 /* Grail Alert Banner */
@@ -107,27 +127,44 @@ h2{font-size:14px;font-weight:600}
 .card strong{display:block;font-size:15px;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card small{color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.eras{display:flex;gap:6px;overflow-x:auto;padding:28px 2px 14px}
+/* Multi-Era Filter Bar & Summary Bar */
+.filter-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 0 12px}
+.eras{display:flex;gap:6px;overflow-x:auto;padding:2px}
 .era{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--dim);white-space:nowrap}
 .era:hover{color:var(--text);border-color:var(--line2)}
 .era[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#000;font-weight:600}
 
+.summary-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:12px;color:var(--dim)}
+.clear-btn{background:none;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:11px;color:var(--text)}
+.clear-btn:hover{border-color:var(--violet);color:var(--violet)}
+
+/* Track Table & Cover Thumbnail */
 .table{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.row{width:100%;display:grid;grid-template-columns:2fr 80px 1.1fr 1.2fr 100px 54px;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.row{width:100%;display:grid;grid-template-columns:2.2fr 78px 1.1fr 1.2fr 105px 54px;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
 .row>span,.row>button{min-width:0}
 .row-hover:hover{background:var(--hover)}
 .colhead{border-top:0;color:var(--dim);font-size:12px}
+.title-cell{display:flex;align-items:center;gap:10px;min-width:0}
+.cover-thumb{width:32px;height:32px;border-radius:7px;object-fit:cover;background:var(--hover);border:1px solid var(--line2);flex-shrink:0}
 .row-link{background:none;border:0;text-align:left;font-weight:600;color:var(--text);overflow-wrap:anywhere}
 .row-link:hover{color:var(--violet)}
 .rank-num{display:inline-block;width:24px;color:var(--dim);font-weight:700;font-size:12px}
 .rank-top{color:var(--violet)}
-.grail-tag{font-size:11px;font-weight:600;color:var(--violet);background:rgba(167,139,250,.14);border-radius:999px;padding:2px 8px;margin-left:8px;white-space:nowrap}
+.tag-pill{font-size:10px;font-weight:600;border-radius:999px;padding:2px 7px;margin-left:6px;white-space:nowrap;vertical-align:middle}
+.grail-tag{color:var(--violet);background:rgba(167,139,250,.14)}
+.open-tag{color:var(--ok);background:rgba(61,220,151,.14)}
+.cert-tag{color:var(--warn);background:rgba(245,185,66,.14)}
 .muted{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dim);margin-right:7px;vertical-align:middle}
-.st-Released::before{background:var(--ok)}.st-Snippet::before{background:var(--info)}.st-Unsurfaced::before{background:var(--violet)}
+.st-Released::before{background:var(--ok)}.st-Obtained::before{background:var(--warn)}.st-Snippet::before{background:var(--info)}.st-Unsurfaced::before{background:var(--violet)}
 .star-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--dim)}
 .star-btn:hover{border-color:var(--violet);color:var(--violet)}
 .star-btn.active{background:rgba(167,139,250,.15);border-color:var(--violet);color:var(--violet)}
+
+/* Smooth Skeleton Loading */
+.skel-row{display:grid;grid-template-columns:2.2fr 78px 1.1fr 1.2fr 105px 54px;gap:12px;padding:14px 18px;border-top:1px solid var(--line)}
+.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--hover) 25%,#1b1b20 50%,var(--hover) 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
 /* Custom Empty-State & 404 Illustrations */
 .empty-state{padding:56px 24px;text-align:center;color:var(--dim);border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -141,18 +178,24 @@ h2{font-size:14px;font-weight:600}
 
 .dup-warn{background:rgba(245,185,66,.1);border:1px solid rgba(245,185,66,.35);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:12px}
 
+/* Streaming Links Row in Track Modal */
+.stream-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stream-btn{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:600;text-decoration:none;color:var(--text)}
+.stream-btn:hover{border-color:var(--violet);color:var(--violet)}
+.modal-cover{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--line2);flex-shrink:0}
+
 /* Slide-over Sheets */
-dialog{position:fixed;inset:0 0 0 auto;margin:0 0 0 auto;width:min(470px,100%);height:100%;max-height:100%;background:var(--panel);color:var(--text);border:0;border-left:1px solid var(--line2)}
-dialog.wide{width:min(640px,100%)}
+dialog{position:fixed;inset:0 0 0 auto;margin:0 0 0 auto;width:min(480px,100%);height:100%;max-height:100%;background:var(--panel);color:var(--text);border:0;border-left:1px solid var(--line2)}
+dialog.wide{width:min(660px,100%)}
 dialog[open]{animation:slide .22s ease}
 dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
 @keyframes slide{from{transform:translateX(32px);opacity:0}}
 .sheet{min-height:100%;padding:26px;display:flex;flex-direction:column;overflow-y:auto}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .head h2{font-size:22px;letter-spacing:-.02em}
 .x{background:none;border:0;font-size:24px;line-height:1;color:var(--dim)}
-dl{margin:20px 0;border-top:1px solid var(--line)}
-dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+dl{margin:16px 0;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
 dt{color:var(--dim);flex-shrink:0}
 dd{text-align:right;overflow-wrap:anywhere}
 .actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
@@ -162,6 +205,8 @@ form{display:grid;gap:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 form input,form select,form textarea,.admin-search{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:9px 12px}
+.check-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);padding:4px 2px}
+.check-row input{width:auto}
 
 .swatches{display:flex;gap:8px;align-items:center}
 .swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent}
@@ -191,7 +236,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   .toggle-nav{display:none}
   .wrap{padding-left:16px;padding-right:16px}
   .search{flex:1 1 100%;order:3}
-  .recent{grid-template-columns:1fr 1fr}
+  .recent,.pub-stats-grid{grid-template-columns:1fr 1fr}
   .row{grid-template-columns:1fr auto 46px;gap:2px 10px}
   .row .prod,.row .loc,.colhead{display:none}
 }
@@ -234,6 +279,14 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
         <span class="snav-count" data-count="Released">0</span>
       </button>
 
+      <button class="snav-btn" data-nav="Obtained" aria-pressed="false" title="Obtained">
+        <span class="snav-left">
+          <svg class="snav-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="snav-text">Obtained</span>
+        </span>
+        <span class="snav-count" data-count="Obtained">0</span>
+      </button>
+
       <button class="snav-btn" data-nav="Snippet" aria-pressed="false" title="Snippets">
         <span class="snav-left">
           <svg class="snav-ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
@@ -268,7 +321,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     </div>
   </div>
 
-  <!-- User Profile Card -->
+  <!-- User Profile Card (Only Gear SVG opens Settings) -->
   <div class="user-box" id="userBox">
     <button class="auth-cta" id="openAuthBtn">Sign in</button>
   </div>
@@ -283,7 +336,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       </button>
       <div class="crumb" id="crumb">All songs</div>
       <div class="search">
-        <input type="search" id="q" placeholder="Search or try era:JW3 status:Snippet bpm:138" aria-label="Search" autocomplete="off">
+        <input type="search" id="q" placeholder="Search or try era:JW3 cert:Diamond open:yes" aria-label="Search" autocomplete="off">
         <kbd>Ctrl K</kbd>
       </div>
       <button class="btn-ghost" id="mobileAuthBtn">Account</button>
@@ -295,7 +348,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
   <!-- Main Vault View -->
   <main class="wrap" id="vaultMain">
     <h1 id="heading">All songs</h1>
-    <p class="lead" id="subheading">Complete Juice WRLD catalog with recording locations, sessions, BPM, and keys.</p>
+    <p class="lead" id="subheading">Complete Juice WRLD catalog with studio locations, engineers, BPM, keys, and official links.</p>
 
     <!-- Grail Alert Banner -->
     <div class="alert-banner" id="alertBanner" hidden>
@@ -309,20 +362,36 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       </div>
     </div>
 
+    <!-- On This Day Section -->
+    <section id="onThisDayBox" hidden>
+      <h2 class="sub" id="onThisDayHeading">On This Day in Juice WRLD History</h2>
+      <div class="recent" id="onThisDayList"></div>
+    </section>
+
+    <!-- Recently Added Section -->
     <section id="recentBox" hidden>
       <h2 class="sub">Recently added</h2>
       <div class="recent" id="recent"></div>
     </section>
 
-    <div class="eras" id="eras">
-      <button class="era" data-era="ALL" aria-pressed="true">All eras</button>
-      <button class="era" data-era="GB&amp;GR" aria-pressed="false">GB&amp;GR</button>
-      <button class="era" data-era="WOD" aria-pressed="false">WRLD On Drugs</button>
-      <button class="era" data-era="DRFL" aria-pressed="false">DRFL</button>
-      <button class="era" data-era="JW3" aria-pressed="false">JW3 / Outsiders</button>
-      <button class="era" data-era="LND" aria-pressed="false">Legends Never Die</button>
-      <button class="era" data-era="FD" aria-pressed="false">Fighting Demons</button>
-      <button class="era" data-era="TPNE" aria-pressed="false">TPNE</button>
+    <!-- Multi-Era Filter Bar -->
+    <div class="filter-bar">
+      <div class="eras" id="eras">
+        <button class="era" data-era="ALL" aria-pressed="true">All eras</button>
+        <button class="era" data-era="GB&amp;GR" aria-pressed="false">GB&amp;GR</button>
+        <button class="era" data-era="WOD" aria-pressed="false">WRLD On Drugs</button>
+        <button class="era" data-era="DRFL" aria-pressed="false">DRFL</button>
+        <button class="era" data-era="JW3" aria-pressed="false">JW3 / Outsiders</button>
+        <button class="era" data-era="LND" aria-pressed="false">Legends Never Die</button>
+        <button class="era" data-era="FD" aria-pressed="false">Fighting Demons</button>
+        <button class="era" data-era="TPNE" aria-pressed="false">TPNE</button>
+      </div>
+    </div>
+
+    <!-- Track Count Summary Bar & Clear All Filters -->
+    <div class="summary-bar">
+      <span id="summaryText">Showing 0 tracks</span>
+      <button class="clear-btn" id="clearFiltersBtn" hidden>Clear all filters</button>
     </div>
 
     <div class="table">
@@ -342,18 +411,31 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
 <dialog id="trackModal">
   <div class="sheet">
     <div class="head">
-      <div><h2 id="mTitle"></h2><p class="muted" id="mAlias"></p></div>
+      <div style="display:flex;align-items:center;gap:12px;min-width:0">
+        <img id="mCover" class="modal-cover" alt="" hidden>
+        <div style="min-width:0"><h2 id="mTitle"></h2><p class="muted" id="mAlias"></p></div>
+      </div>
       <button class="x" data-close aria-label="Close">&times;</button>
     </div>
     <p class="muted" id="mNotes"></p>
+
+    <!-- Official Streaming & Instrumental Links -->
+    <div class="stream-links" id="mStreamLinks" hidden></div>
+
     <dl>
       <div><dt>Features</dt><dd id="mFeatures"></dd></div>
       <div><dt>Era</dt><dd id="mEra"></dd></div>
       <div><dt>Status</dt><dd id="mStatus"></dd></div>
+      <div><dt>Certification</dt><dd id="mCert"></dd></div>
       <div><dt>Producer(s)</dt><dd id="mProducers"></dd></div>
+      <div><dt>Recording Engineer</dt><dd id="mEngineer"></dd></div>
       <div><dt>Recording Location</dt><dd id="mLocation"></dd></div>
       <div><dt>Recording Session</dt><dd id="mSession"></dd></div>
       <div><dt>Recorded Date</dt><dd id="mRecDate"></dd></div>
+      <div><dt>First Previewed</dt><dd id="mPreviewed"></dd></div>
+      <div><dt>Surfaced Date</dt><dd id="mSurfaced"></dd></div>
+      <div><dt>Takes / Versions</dt><dd id="mTakes"></dd></div>
+      <div><dt>Open Verse</dt><dd id="mOpenVerse"></dd></div>
       <div><dt>BPM / Key</dt><dd id="mBpmKey"></dd></div>
       <div><dt>Duration</dt><dd id="mDuration"></dd></div>
     </dl>
@@ -373,20 +455,53 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       <button class="x" data-close aria-label="Close">&times;</button>
     </div>
 
-    <div style="display:flex;gap:8px;margin-bottom:16px">
+    <div style="display:flex;gap:8px;margin-bottom:14px">
       <button type="button" class="btn-ghost" id="viewMyPublicBtn">View Public Profile</button>
       <button type="button" class="btn-ghost" id="copyProfileUrlBtn">Copy Share Link</button>
     </div>
 
-    <form id="profileForm">
+    <!-- Collector Level Progress Bar -->
+    <div class="lvl-box">
+      <div class="lvl-top">
+        <span id="profLvlLabel">Level 1 Collector</span>
+        <span class="muted" id="profXpLabel">0 / 100 XP</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="profLvlBar" style="width:0%"></div></div>
+    </div>
+
+    <form id="profileForm" style="margin-top:12px">
       <label class="muted" style="font-size:12px">Username</label>
       <input id="profUser" minlength="2" maxlength="24" pattern="[a-zA-Z0-9_]+" required>
 
-      <label class="muted" style="font-size:12px">Achievement Badges (click an unlocked badge to equip)</label>
+      <label class="muted" style="font-size:12px">Achievement Badges (hover for details · click unlocked to equip)</label>
       <div class="ach-grid" id="achGrid"></div>
+
+      <div class="two">
+        <div>
+          <label class="muted" style="font-size:12px">Favorite Era</label>
+          <select id="profFavEra">
+            <option value="GB&GR">GB&amp;GR</option>
+            <option value="WOD">WRLD On Drugs</option>
+            <option value="DRFL">DRFL</option>
+            <option value="JW3">JW3 / Outsiders</option>
+            <option value="LND">Legends Never Die</option>
+            <option value="FD">Fighting Demons</option>
+            <option value="TPNE">TPNE</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted" style="font-size:12px">Favorite Song</label>
+          <select id="profFavSong"></select>
+        </div>
+      </div>
 
       <label class="muted" style="font-size:12px">Bio / Tagline</label>
       <input id="profBio" maxlength="120" placeholder="e.g. JW3 era collector">
+
+      <label class="check-row">
+        <input type="checkbox" id="profPrivate">
+        <span>Private Grail List (hide my starred Grails on my public profile)</span>
+      </label>
 
       <label class="muted" style="font-size:12px">Avatar Accent</label>
       <div class="swatches" id="swatchRow">
@@ -397,7 +512,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
         <button type="button" class="swatch" data-color="#f472b6" style="background:#f472b6"></button>
       </div>
 
-      <label class="muted" style="font-size:12px;margin-top:6px">New Password (leave blank to keep current)</label>
+      <label class="muted" style="font-size:12px;margin-top:4px">New Password (leave blank to keep current)</label>
       <input id="profPass" type="password" minlength="4" placeholder="New password">
 
       <div class="actions-row" style="margin-top:12px;justify-content:space-between">
@@ -430,7 +545,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       <h2 id="authTitle">Sign in</h2>
       <button class="x" data-close aria-label="Close">&times;</button>
     </div>
-    <p class="muted" style="margin-bottom:16px">Sign in to unlock achievement badges, vote on the Grail Leaderboard, and get a shareable profile.</p>
+    <p class="muted" style="margin-bottom:16px">Sign in to level up your collector profile, unlock badges, follow other members, and vote on Grails.</p>
     <div class="auth-tabs" id="authTabs">
       <button class="atab" data-authtab="login" aria-pressed="true">Sign in</button>
       <button class="atab" data-authtab="signup" aria-pressed="false">Create account</button>
@@ -463,23 +578,51 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
           <option>GB&amp;GR</option><option>WOD</option><option>DRFL</option><option selected>JW3</option><option>LND</option><option>FD</option><option>TPNE</option>
         </select>
         <select name="status" id="fStatus" aria-label="Status">
-          <option>Snippet</option><option>Unsurfaced</option><option>Released</option>
+          <option>Snippet</option><option>Unsurfaced</option><option>Obtained</option><option>Released</option>
         </select>
       </div>
       <div class="two">
         <input name="producers" id="fProducers" placeholder="Producer(s)">
-        <input name="location" id="fLocation" placeholder="Recording location (e.g. Paramount Studios)">
+        <input name="engineer" id="fEngineer" placeholder="Recording engineer">
       </div>
       <div class="two">
+        <input name="location" id="fLocation" placeholder="Recording location">
         <input name="session" id="fSession" placeholder="Recording session">
-        <input name="recordedDate" id="fRecDate" placeholder="Recorded date (e.g. Aug 2019)">
+      </div>
+      <div class="three">
+        <input name="recordedDate" id="fRecDate" placeholder="Recorded (Aug 2019)">
+        <input name="firstPreviewed" id="fPreviewed" placeholder="Previewed (Aug 24, 2019)">
+        <input name="surfacedDate" id="fSurfaced" placeholder="Surfaced date">
+      </div>
+      <div class="three">
+        <input name="takesCount" id="fTakes" placeholder="Takes (e.g. 2 versions)">
+        <select name="certification" id="fCert" aria-label="Certification">
+          <option value="None">No Certification</option>
+          <option value="Gold">Gold</option>
+          <option value="Platinum">Platinum</option>
+          <option value="Multi-Platinum">Multi-Platinum</option>
+          <option value="Diamond">Diamond</option>
+        </select>
+        <input name="year" id="fYear" type="number" value="2019" min="2015" max="2026" aria-label="Year">
       </div>
       <div class="three">
         <input name="bpm" id="fBpm" type="number" min="40" max="260" placeholder="BPM (e.g. 138)">
         <input name="musicalKey" id="fKey" placeholder="Key (e.g. F# Minor)">
         <input name="duration" id="fDuration" placeholder="Length (e.g. 3:24)">
       </div>
-      <input name="year" id="fYear" type="number" value="2019" min="2015" max="2026" aria-label="Year">
+      <input name="coverArt" id="fCoverArt" placeholder="Cover art image URL (https://...)">
+      <div class="two">
+        <input name="spotifyUrl" id="fSpotify" placeholder="Official Spotify URL">
+        <input name="appleMusicUrl" id="fApple" placeholder="Official Apple Music URL">
+      </div>
+      <div class="two">
+        <input name="youtubeUrl" id="fYoutube" placeholder="Official YouTube URL">
+        <input name="instrumentalUrl" id="fInstrumental" placeholder="Official Instrumental URL">
+      </div>
+      <label class="check-row">
+        <input type="checkbox" name="openVerse" id="fOpenVerse">
+        <span>Open Verse Indicator (track has an unused open verse)</span>
+      </label>
       <textarea name="notes" id="fNotes" rows="3" placeholder="Session notes, sample details"></textarea>
       <button class="btn" type="submit" id="formSubmitBtn">Save song</button>
     </form>
@@ -507,7 +650,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     <div class="head">
       <div>
         <h2>Vault Admin</h2>
-        <p class="muted" style="font-size:12px">Duplicate detection active · Updating status triggers Grail Alerts</p>
+        <p class="muted" style="font-size:12px">Manage tracks, verify staff/archivists, and trigger Grail alerts</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="danger" id="lockAdminBtn" style="padding:5px 12px;font-size:12px">Lock</button>
@@ -524,6 +667,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     <div class="admin-tabs" id="adminTabs">
       <button class="atab" data-atab="manage" aria-pressed="true">Manage Songs</button>
       <button class="atab" data-atab="quickadd" aria-pressed="false">+ Quick Add</button>
+      <button class="atab" data-atab="staff" aria-pressed="false">Verify Staff / Archivists</button>
     </div>
 
     <div id="adminPaneManage">
@@ -544,25 +688,37 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
             <option>GB&amp;GR</option><option>WOD</option><option>DRFL</option><option selected>JW3</option><option>LND</option><option>FD</option><option>TPNE</option>
           </select>
           <select name="status">
-            <option>Snippet</option><option>Unsurfaced</option><option>Released</option>
+            <option>Snippet</option><option>Unsurfaced</option><option>Obtained</option><option>Released</option>
           </select>
         </div>
         <div class="two">
           <input name="producers" placeholder="Producer(s)">
-          <input name="location" placeholder="Recording location">
+          <input name="engineer" placeholder="Recording engineer">
         </div>
         <div class="two">
+          <input name="location" placeholder="Recording location">
           <input name="session" placeholder="Recording session">
-          <input name="recordedDate" placeholder="Recorded date (e.g. Aug 2019)">
+        </div>
+        <div class="three">
+          <input name="recordedDate" placeholder="Recorded date">
+          <input name="firstPreviewed" placeholder="First previewed">
+          <input name="surfacedDate" placeholder="Surfaced date">
         </div>
         <div class="three">
           <input name="bpm" type="number" min="40" max="260" placeholder="BPM">
-          <input name="musicalKey" placeholder="Key (e.g. G Minor)">
-          <input name="duration" placeholder="Length (e.g. 3:10)">
+          <input name="musicalKey" placeholder="Key">
+          <input name="duration" placeholder="Length">
         </div>
-        <input name="year" type="number" value="2019" min="2015" max="2026">
-        <textarea name="notes" rows="3" placeholder="Session notes, sample details"></textarea>
+        <textarea name="notes" rows="2" placeholder="Session notes"></textarea>
         <button class="btn" type="submit">Add to Vault</button>
+      </form>
+    </div>
+
+    <div id="adminPaneStaff" hidden>
+      <p class="muted" style="font-size:12px;margin-bottom:10px">Grant or revoke the Verified Archivist checkmark and Historian badge for trusted contributors:</p>
+      <form id="verifyUserForm" class="two">
+        <input id="verifyUsernameInput" placeholder="Enter exact username" required>
+        <button class="btn" type="submit">Toggle Verified Archivist</button>
       </form>
     </div>
   </div>
@@ -572,21 +728,27 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
 (() => {
   const $ = (id) => document.getElementById(id);
   const shown = new Map(), allCache = new Map();
-  let nav = "ALL", era = "ALL", selected = null, controller, timer;
+  let nav = "ALL";
+  let selectedEras = new Set(); // Empty = ALL eras
+  let selected = null, controller, timer;
   let authMode = "login";
   let selectedAccent = "#a78bfa";
   let selectedBadge = "Newcomer";
+  let badgeRarity = {};
   let currentUser = null;
   let isAdmin = Boolean(sessionStorage.getItem("admin_pin"));
 
   const ACHIEVEMENTS = [
-    { id: "Newcomer", desc: "Joined winter's vault" },
-    { id: "First Grail", desc: "Starred 1+ unsurfaced track" },
-    { id: "Grail Hunter", desc: "Starred 5+ unsurfaced tracks" },
-    { id: "Vault Archivist", desc: "Starred 15+ unsurfaced tracks" },
-    { id: "JW3 Collector", desc: "Starred 3+ JW3 era grails" },
-    { id: "GB&GR Loyalist", desc: "Starred 3+ GB&GR era grails" },
-    { id: "Grail Witness", desc: "Witnessed a Grail surface" },
+    { id: "Newcomer", desc: "Joined winter's vault", target: 1 },
+    { id: "Supporter", desc: "Early vault supporter badge", target: 1 },
+    { id: "First Grail", desc: "Starred 1+ unsurfaced track", target: 1 },
+    { id: "Grail Hunter", desc: "Starred 5+ unsurfaced tracks", target: 5 },
+    { id: "Vault Archivist", desc: "Starred 15+ unsurfaced tracks", target: 15 },
+    { id: "JW3 Collector", desc: "Starred 3+ JW3 era grails", target: 3 },
+    { id: "GB&GR Loyalist", desc: "Starred 3+ GB&GR era grails", target: 3 },
+    { id: "Social Butterfly", desc: "Follow 3+ collectors or gain 3+ followers", target: 3 },
+    { id: "Historian", desc: "Verified vault contributor / archivist", target: 1 },
+    { id: "Grail Witness", desc: "Witnessed a starred Grail surface", target: 1 },
   ];
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -601,16 +763,24 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     document.body.classList.add("nav-collapsed");
   }
 
+  function renderSkeletons() {
+    $("list").innerHTML = Array.from({ length: 6 })
+      .map(() => `<div class="skel-row"><div class="skel" style="width:70%"></div><div class="skel" style="width:60%"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:75%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:36px"></div></div>`)
+      .join("");
+  }
+
   function syncUserUI() {
     const box = $("userBox");
     if (currentUser) {
       const accent = currentUser.accent || "#a78bfa";
+      const lvl = currentUser.levelInfo?.level || 1;
+      const vMark = currentUser.isVerified ? `<span class="v-check" title="Verified Archivist">✓</span>` : "";
       box.innerHTML = `
         <button class="user-profile-link" id="sidenavPublicBtn" title="View Public Profile">
           <div class="avatar" style="background:${esc(accent)}">${esc(currentUser.username[0].toUpperCase())}</div>
           <div class="user-text">
-            <div class="uname">${esc(currentUser.username)}</div>
-            <div class="usub">${esc(currentUser.badge || "Newcomer")}</div>
+            <div class="uname">${esc(currentUser.username)}${vMark}</div>
+            <div class="usub">Lvl ${lvl} · ${esc(currentUser.badge || "Newcomer")}</div>
           </div>
         </button>
         <button class="settings-gear-btn" id="openProfileBtn" title="Profile Settings" aria-label="Profile Settings">
@@ -653,15 +823,20 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
 
   async function initSession() {
     const token = localStorage.getItem("vault_token");
-    if (!token) {
-      syncUserUI();
-      return;
-    }
     try {
-      const res = await fetch("/api/auth/me", { headers: authHeaders() });
-      const data = await res.json();
-      if (data.user) currentUser = data.user;
-      else localStorage.removeItem("vault_token");
+      const [meRes, rarityRes] = await Promise.all([
+        token ? fetch("/api/auth/me", { headers: authHeaders() }) : Promise.resolve(null),
+        fetch("/api/stats/badges"),
+      ]);
+      if (rarityRes?.ok) {
+        const rData = await rarityRes.json();
+        badgeRarity = rData.rarity || {};
+      }
+      if (meRes) {
+        const data = await meRes.json();
+        if (data.user) currentUser = data.user;
+        else localStorage.removeItem("vault_token");
+      }
     } catch {}
     syncUserUI();
   }
@@ -708,7 +883,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     pubMain.innerHTML = `<div class="empty-state" style="border:0;margin-top:40px">Loading profile...</div>`;
 
     try {
-      const res = await fetch(`/api/users/public/${encodeURIComponent(username)}`);
+      const res = await fetch(`/api/users/public/${encodeURIComponent(username)}`, { headers: authHeaders() });
       if (!res.ok) {
         pubMain.innerHTML = `
           <div class="empty-state" style="border:0;margin-top:48px">
@@ -723,39 +898,66 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       const { profile } = await res.json();
       profile.grails.forEach((t) => shown.set(t._id, t));
       const unlockedList = profile.unlockedBadges || [profile.badge];
+      const vBadge = profile.isVerified
+        ? `<span class="v-check" data-tip="Verified Vault Archivist">✓</span>`
+        : "";
+
+      const followBtnHtml = !profile.isSelf
+        ? `<button class="${profile.isFollowing ? "btn-ghost" : "btn"}" id="followToggleBtn" data-user="${esc(profile.username)}">${profile.isFollowing ? "Following ✓" : "+ Follow"}</button>`
+        : "";
 
       pubMain.innerHTML = `
         <div class="pub-card">
           <div class="pub-left">
             <div class="pub-avatar" style="background:${esc(profile.accent)}">${esc(profile.username[0].toUpperCase())}</div>
             <div>
-              <h2 style="font-size:22px">${esc(profile.username)}<span class="user-badge">★ ${esc(profile.badge)}</span></h2>
-              <p class="muted" style="margin-top:2px">${esc(profile.bio || "Juice WRLD archive member")}</p>
+              <h2 style="font-size:22px;display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+                ${esc(profile.username)} ${vBadge}
+                <span class="lvl-pill">Level ${profile.levelInfo?.level || 1}</span>
+                <span class="user-badge">★ ${esc(profile.badge)}</span>
+              </h2>
+              <p class="muted" style="margin-top:3px">${esc(profile.bio || "Juice WRLD archive member")}</p>
               <div class="pub-badges-row">
-                ${unlockedList.map((b) => `<span class="mini-pill">${esc(b)}</span>`).join("")}
+                ${unlockedList.map((b) => {
+                  const def = ACHIEVEMENTS.find((a) => a.id === b);
+                  const pct = badgeRarity[b] || 100;
+                  const tip = `${def ? def.desc : b} · ${pct}% of users have this`;
+                  return `<span class="mini-pill" data-tip="${esc(tip)}">${esc(b)} (${pct}%)</span>`;
+                }).join("")}
               </div>
             </div>
           </div>
-          <div style="display:flex;gap:8px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${followBtnHtml}
             <button class="btn-ghost" id="copyPublicDirectBtn" data-user="${esc(profile.username)}">Copy Link</button>
-            <button class="btn" id="backToVaultBtn">Back to Vault</button>
+            <button class="btn-ghost" id="backToVaultBtn">Back to Vault</button>
           </div>
         </div>
 
-        <h2 class="sub" style="margin-top:28px">${esc(profile.username)}'s Grails (${profile.grails.length})</h2>
+        <div class="pub-stats-grid">
+          <div class="pub-stat"><span>Joined</span><strong>${esc(profile.joined)}</strong></div>
+          <div class="pub-stat"><span>Followers / Following</span><strong>${profile.followersCount} / ${profile.followingCount}</strong></div>
+          <div class="pub-stat"><span>Favorite Era</span><strong>${esc(profile.favoriteEra)}</strong></div>
+          <div class="pub-stat"><span>Favorite Song</span><strong>${profile.favoriteSong ? esc(profile.favoriteSong.title) : "—"}</strong></div>
+          <div class="pub-stat"><span>Active Grails</span><strong>${profile.grailCount}</strong></div>
+        </div>
+
+        <h2 class="sub" style="margin-top:28px">${esc(profile.username)}'s Grails (${profile.isPrivate && !profile.isSelf ? "Private" : profile.grails.length})</h2>
         <div class="table">
           <div class="row colhead"><span>Title</span><span>Era</span><span class="prod">Producer(s)</span><span class="loc">Recording Location</span><span>Status</span><span></span></div>
-          ${profile.grails.length
-            ? profile.grails.map((t) => `
-              <div class="row row-hover">
-                <button class="row-link" data-id="${esc(t._id)}">${esc(t.title)}<span class="grail-tag">Grail</span></button>
-                <span class="muted">${esc(t.era)}</span>
-                <span class="prod muted">${esc(t.producers)}</span>
-                <span class="loc muted">${esc(t.location || t.session || "—")}</span>
-                <span class="st st-${esc(t.status)}">${esc(t.status)}</span>
-                <span></span>
-              </div>`).join("")
-            : `<div class="empty-state">${SVG_EMPTY}<strong>No active Grails</strong><span>This user hasn't starred any unsurfaced tracks yet.</span></div>`}
+          ${profile.isPrivate && !profile.isSelf
+            ? `<div class="empty-state">${SVG_EMPTY}<strong>Private Grail List</strong><span>${esc(profile.username)} has set their Grail list to private.</span></div>`
+            : profile.grails.length
+              ? profile.grails.map((t) => `
+                <div class="row row-hover">
+                  <button class="row-link" data-id="${esc(t._id)}">${esc(t.title)}<span class="tag-pill grail-tag">Grail</span></button>
+                  <span class="muted">${esc(t.era)}</span>
+                  <span class="prod muted">${esc(t.producers)}</span>
+                  <span class="loc muted">${esc(t.location || t.session || "—")}</span>
+                  <span class="st st-${esc(t.status)}">${esc(t.status)}</span>
+                  <span></span>
+                </div>`).join("")
+              : `<div class="empty-state">${SVG_EMPTY}<strong>No active Grails</strong><span>This user hasn't starred any unsurfaced tracks yet.</span></div>`}
         </div>`;
     } catch {
       pubMain.innerHTML = `<div class="empty-state" style="border:0">Failed to load profile.</div>`;
@@ -776,14 +978,24 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     return res.json();
   }
 
+  function updateSummaryBar(visibleCount) {
+    const total = allCache.size;
+    const hasFilters = nav !== "ALL" || selectedEras.size > 0 || $("q").value.trim().length > 0;
+    const eraText = selectedEras.size ? ` · Eras: ${Array.from(selectedEras).join(", ")}` : "";
+    $("summaryText").textContent = `Showing ${visibleCount} of ${total} tracks${eraText}`;
+    $("clearFiltersBtn").hidden = !hasFilters;
+  }
+
   async function loadList() {
     controller?.abort();
     controller = new AbortController();
+    renderSkeletons();
     try {
       const statusParam = (nav === "GRAILS" || nav === "LEADERBOARD") ? "ALL" : nav;
+      const erasParam = selectedEras.size ? Array.from(selectedEras).join(",") : "ALL";
       let tracks = await getTracks({
         q: $("q").value.trim(),
-        era,
+        eras: erasParam,
         status: statusParam,
       }, controller.signal);
 
@@ -797,12 +1009,13 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
 
       shown.clear();
       tracks.forEach((t) => shown.set(t._id, t));
+      updateSummaryBar(tracks.length);
 
       if (!tracks.length) {
         const title = nav === "GRAILS" && !currentUser ? "Sign in to track Grails" : "No songs found";
         const sub = nav === "GRAILS" && !currentUser
           ? "Create an account to star unsurfaced songs and unlock achievement badges."
-          : "Try clearing your search syntax or switching era filters.";
+          : "Try clearing your search syntax or multi-era filters.";
         $("list").innerHTML = `<div class="empty-state">${SVG_EMPTY}<strong>${title}</strong><span>${sub}</span></div>`;
         return;
       }
@@ -813,11 +1026,22 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
         const rankBadge = nav === "LEADERBOARD"
           ? `<span class="rank-num ${idx < 3 ? "rank-top" : ""}">#${idx + 1}</span>`
           : "";
+        const coverHtml = t.coverArt
+          ? `<img class="cover-thumb" src="${esc(t.coverArt)}" alt="" loading="lazy">`
+          : "";
+        const openTag = t.openVerse ? `<span class="tag-pill open-tag">Open Verse</span>` : "";
+        const certTag = t.certification && t.certification !== "None"
+          ? `<span class="tag-pill cert-tag">${esc(t.certification)}</span>`
+          : "";
+
         return `
           <div class="row row-hover">
-            <button class="row-link" data-id="${esc(t._id)}">
-              ${rankBadge}${esc(t.title)}${faved ? '<span class="grail-tag">Grail</span>' : ""}
-            </button>
+            <div class="title-cell">
+              ${coverHtml}
+              <button class="row-link" data-id="${esc(t._id)}">
+                ${rankBadge}${esc(t.title)}${faved ? '<span class="tag-pill grail-tag">Grail</span>' : ""}${openTag}${certTag}
+              </button>
+            </div>
             <span class="muted">${esc(t.era)}</span>
             <span class="prod muted">${esc(t.producers)}</span>
             <span class="loc muted">${esc(t.location || t.session || "—")}</span>
@@ -836,9 +1060,35 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     }
   }
 
+  function renderOnThisDay(all) {
+    const now = new Date();
+    const monthShort = now.toLocaleDateString("en-US", { month: "short" });
+    const dayNum = String(now.getDate());
+    const todayRx = new RegExp(`\\b${monthShort}\\s+0?${dayNum}\\b`, "i");
+
+    const matches = all.filter(
+      (t) =>
+        todayRx.test(t.recordedDate || "") ||
+        todayRx.test(t.firstPreviewed || "") ||
+        todayRx.test(t.surfacedDate || "") ||
+        todayRx.test(t.dateAdded || "")
+    ).slice(0, 4);
+
+    $("onThisDayBox").hidden = !matches.length;
+    if (matches.length) {
+      $("onThisDayHeading").textContent = `On This Day (${monthShort} ${dayNum})`;
+      $("onThisDayList").innerHTML = matches.map((t) => `
+        <button class="card" data-id="${esc(t._id)}">
+          <small class="st st-${esc(t.status)}">${esc(t.status)} · ${esc(t.era)}</small>
+          <strong>${esc(t.title)}</strong>
+          <small>${esc(t.recordedDate || t.firstPreviewed || t.surfacedDate || t.dateAdded)}</small>
+        </button>`).join("");
+    }
+  }
+
   async function loadOverview() {
     try {
-      const all = await getTracks({ q: "", era: "ALL", status: "ALL" });
+      const all = await getTracks({ q: "", eras: "ALL", status: "ALL" });
       allCache.clear();
       all.forEach((t) => allCache.set(t._id, t));
 
@@ -854,6 +1104,8 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       });
 
       syncUserUI();
+      updateSummaryBar(shown.size);
+      renderOnThisDay(all);
 
       $("admTotal").textContent = all.length;
       $("admUnsurfaced").textContent = all.filter(isUnsurfaced).length;
@@ -908,9 +1160,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       });
       const data = await res.json();
       if (!res.ok) return alert(data.error || "Could not update grail.");
-      currentUser.grails = data.grails;
-      currentUser.badge = data.badge;
-      currentUser.unlockedBadges = data.unlockedBadges;
+      currentUser = data.user;
       reload();
       if ($("trackModal").open && selected === trackId) openTrack(trackId);
     } catch {
@@ -922,16 +1172,42 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     const t = shown.get(id) || allCache.get(id);
     if (!t) return;
     selected = t._id;
+
+    const coverEl = $("mCover");
+    if (t.coverArt) {
+      coverEl.src = t.coverArt;
+      coverEl.hidden = false;
+    } else {
+      coverEl.hidden = true;
+    }
+
     $("mTitle").textContent = t.title;
     $("mAlias").textContent = t.alias && t.alias !== "N/A" ? `Alt title: ${t.alias}` : "";
     $("mNotes").textContent = t.notes || "No session notes added.";
+
+    // Official Streaming & Instrumental Links
+    const links = [];
+    if (t.spotifyUrl) links.push(`<a class="stream-btn" href="${esc(t.spotifyUrl)}" target="_blank" rel="noopener">Spotify ↗</a>`);
+    if (t.appleMusicUrl) links.push(`<a class="stream-btn" href="${esc(t.appleMusicUrl)}" target="_blank" rel="noopener">Apple Music ↗</a>`);
+    if (t.youtubeUrl) links.push(`<a class="stream-btn" href="${esc(t.youtubeUrl)}" target="_blank" rel="noopener">YouTube ↗</a>`);
+    if (t.instrumentalUrl) links.push(`<a class="stream-btn" href="${esc(t.instrumentalUrl)}" target="_blank" rel="noopener">Official Instrumental ↗</a>`);
+    const linksBox = $("mStreamLinks");
+    linksBox.innerHTML = links.join("");
+    linksBox.hidden = links.length === 0;
+
     $("mFeatures").textContent = t.features || "Solo";
     $("mEra").textContent = t.era;
     $("mStatus").textContent = t.status;
+    $("mCert").textContent = t.certification && t.certification !== "None" ? t.certification : "—";
     $("mProducers").textContent = t.producers || "—";
+    $("mEngineer").textContent = t.engineer || "—";
     $("mLocation").textContent = t.location || "—";
     $("mSession").textContent = t.session || "—";
     $("mRecDate").textContent = t.recordedDate || t.year || "—";
+    $("mPreviewed").textContent = t.firstPreviewed || "—";
+    $("mSurfaced").textContent = t.surfacedDate || "—";
+    $("mTakes").textContent = t.takesCount || "—";
+    $("mOpenVerse").textContent = t.openVerse ? "Yes (Open Verse)" : "No";
 
     const bpmKeyParts = [];
     if (t.bpm) bpmKeyParts.push(`${t.bpm} BPM`);
@@ -961,29 +1237,47 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     $("fEra").value = track ? track.era : "JW3";
     $("fStatus").value = track ? track.status : "Snippet";
     $("fProducers").value = track ? track.producers : "";
+    $("fEngineer").value = track ? (track.engineer || "") : "";
     $("fLocation").value = track ? (track.location || "") : "";
     $("fSession").value = track ? (track.session || "") : "";
     $("fRecDate").value = track ? (track.recordedDate || "") : "";
+    $("fPreviewed").value = track ? (track.firstPreviewed || "") : "";
+    $("fSurfaced").value = track ? (track.surfacedDate || "") : "";
+    $("fTakes").value = track ? (track.takesCount || "") : "";
+    $("fCert").value = track ? (track.certification || "None") : "None";
     $("fBpm").value = track && track.bpm ? track.bpm : "";
     $("fKey").value = track ? (track.musicalKey || "") : "";
     $("fDuration").value = track ? (track.duration || "") : "";
     $("fYear").value = track ? track.year : 2019;
+    $("fCoverArt").value = track ? (track.coverArt || "") : "";
+    $("fSpotify").value = track ? (track.spotifyUrl || "") : "";
+    $("fApple").value = track ? (track.appleMusicUrl || "") : "";
+    $("fYoutube").value = track ? (track.youtubeUrl || "") : "";
+    $("fInstrumental").value = track ? (track.instrumentalUrl || "") : "";
+    $("fOpenVerse").checked = Boolean(track && track.openVerse);
     $("fNotes").value = track ? track.notes : "";
     $("addModal").showModal();
   }
 
   function renderAchievementBadges() {
-    const unlockedSet = new Set(currentUser?.unlockedBadges || ["Newcomer"]);
+    const unlockedSet = new Set(currentUser?.unlockedBadges || ["Newcomer", "Supporter"]);
+    const pMap = currentUser?.progressMap || {};
+
     $("achGrid").innerHTML = ACHIEVEMENTS.map((ach) => {
       const isUnlocked = unlockedSet.has(ach.id);
       const isEquipped = selectedBadge === ach.id;
+      const curVal = isUnlocked ? ach.target : (pMap[ach.id] || 0);
+      const pctBar = Math.min(100, Math.round((curVal / ach.target) * 100));
+      const rarityPct = badgeRarity[ach.id] || 100;
+
       return `
-        <button type="button" class="ach-card ${isUnlocked ? "unlocked" : "locked"} ${isEquipped ? "equipped" : ""}" data-ach="${esc(ach.id)}" ${isUnlocked ? "" : "disabled"}>
+        <button type="button" class="ach-card ${isUnlocked ? "unlocked" : "locked"} ${isEquipped ? "equipped" : ""}" data-ach="${esc(ach.id)}" data-tip="${esc(ach.desc)}" ${isUnlocked ? "" : "disabled"}>
           <div class="ach-top">
             <span>${isUnlocked ? "★" : "🔒"} ${esc(ach.id)}</span>
-            ${isEquipped ? '<span style="color:var(--violet);font-size:10px">Equipped</span>' : ""}
+            <span class="ach-rarity">${rarityPct}% have</span>
           </div>
           <span class="ach-desc">${esc(ach.desc)}</span>
+          <div class="prog-track"><div class="prog-fill" style="width:${pctBar}%"></div></div>
         </button>`;
     }).join("");
   }
@@ -992,7 +1286,25 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     if (!currentUser) return $("authModal").showModal();
     $("profUser").value = currentUser.username;
     $("profBio").value = currentUser.bio || "";
+    $("profFavEra").value = currentUser.favoriteEra || "JW3";
+    $("profPrivate").checked = Boolean(currentUser.isPrivate);
     $("profPass").value = "";
+
+    const lvlInfo = currentUser.levelInfo || { level: 1, currentLevelXp: 0, nextLevelXp: 100 };
+    $("profLvlLabel").textContent = `Level ${lvlInfo.level} Collector`;
+    $("profXpLabel").textContent = `${lvlInfo.currentLevelXp} / ${lvlInfo.nextLevelXp} XP`;
+    $("profLvlBar").style.width = `${lvlInfo.currentLevelXp}%`;
+
+    // Populate Favorite Song selector
+    const songOpts = [`<option value="">None selected</option>`];
+    Array.from(allCache.values())
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .forEach((t) => {
+        songOpts.push(`<option value="${esc(t._id)}">${esc(t.title)} (${esc(t.era)})</option>`);
+      });
+    $("profFavSong").innerHTML = songOpts.join("");
+    $("profFavSong").value = currentUser.favoriteSongId || "";
+
     selectedAccent = currentUser.accent || "#a78bfa";
     selectedBadge = currentUser.badge || "Newcomer";
     document.querySelectorAll(".swatch").forEach((s) => {
@@ -1024,6 +1336,29 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       syncUserUI();
       $("alertsModal").close();
     }
+  }
+
+  function syncEraButtonsUI() {
+    $("eras").querySelectorAll("button").forEach((btn) => {
+      const val = btn.dataset.era;
+      if (val === "ALL") {
+        btn.setAttribute("aria-pressed", selectedEras.size === 0);
+      } else {
+        btn.setAttribute("aria-pressed", selectedEras.has(val));
+      }
+    });
+  }
+
+  function clearAllFilters() {
+    nav = "ALL";
+    selectedEras.clear();
+    $("q").value = "";
+    press("tabs", document.querySelector('[data-nav="ALL"]'));
+    syncEraButtonsUI();
+    $("crumb").textContent = "All songs";
+    $("heading").textContent = "All songs";
+    $("subheading").textContent = "Complete Juice WRLD catalog with studio locations, engineers, BPM, keys, and official links.";
+    loadList();
   }
 
   function press(group, button) {
@@ -1073,6 +1408,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     if (e.target.closest("[data-close]")) return e.target.closest("dialog").close();
 
     if (e.target.closest("#toggleSidebarBtn")) return toggleSidebar();
+    if (e.target.closest("#clearFiltersBtn")) return clearAllFilters();
     if (e.target.closest("#backToVaultBtn")) {
       showVaultMain(true);
       $("crumb").textContent = "All songs";
@@ -1080,20 +1416,32 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     }
 
     if (e.target.closest("#openAuthBtn")) return $("authModal").showModal();
-
-    // Only clicking the SVG gear button opens Profile Settings
     if (e.target.closest("#openProfileBtn")) return openProfileSettings();
-
-    // Clicking the user avatar/name in sidenav opens their public profile
     if (e.target.closest("#sidenavPublicBtn") && currentUser) {
       return openPublicProfile(currentUser.username, true);
     }
-
     if (e.target.closest("#mobileAuthBtn")) {
       return currentUser ? openProfileSettings() : $("authModal").showModal();
     }
 
-    // Selecting an unlocked achievement badge
+    // Follow / Unfollow button on Public Profile
+    const followBtn = e.target.closest("#followToggleBtn");
+    if (followBtn) {
+      if (!currentUser) return $("authModal").showModal();
+      const targetUser = followBtn.dataset.user;
+      const res = await fetch(`/api/users/follow/${encodeURIComponent(targetUser)}`, {
+        method: "POST",
+        headers: authHeaders(),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        currentUser = data.user;
+        syncUserUI();
+        openPublicProfile(targetUser, false);
+      }
+      return;
+    }
+
     const achBtn = e.target.closest("[data-ach]");
     if (achBtn && !achBtn.disabled) {
       selectedBadge = achBtn.dataset.ach;
@@ -1164,9 +1512,10 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     const atab = e.target.closest("[data-atab]");
     if (atab) {
       press("adminTabs", atab);
-      const isManage = atab.dataset.atab === "manage";
-      $("adminPaneManage").hidden = !isManage;
-      $("adminPaneAdd").hidden = isManage;
+      const tabKey = atab.dataset.atab;
+      $("adminPaneManage").hidden = tabKey !== "manage";
+      $("adminPaneAdd").hidden = tabKey !== "quickadd";
+      $("adminPaneStaff").hidden = tabKey !== "staff";
       return;
     }
 
@@ -1179,9 +1528,10 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       nav = tab.dataset.nav;
       press("tabs", tab);
       const titles = {
-        ALL: ["All songs", "Complete Juice WRLD catalog with recording locations, sessions, BPM, and keys."],
+        ALL: ["All songs", "Complete Juice WRLD catalog with studio locations, engineers, BPM, keys, and official links."],
         LEADERBOARD: ["Grail Leaderboard", "Most-wanted unsurfaced songs ranked by community Grail votes."],
         Released: ["Discography", "Officially released Juice WRLD tracks."],
+        Obtained: ["Obtained", "Tracks that have surfaced in full."],
         Snippet: ["Snippets", "Unsurfaced studio and livestream snippets."],
         Unsurfaced: ["Unsurfaced", "Confirmed unheard or vaulted songs."],
         GRAILS: ["My Grails", "Your personal favorited unsurfaced songs (alerts you when they surface)."],
@@ -1193,10 +1543,17 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       return loadList();
     }
 
+    // Multi-Era Selection Chips
     const chip = e.target.closest("[data-era]");
     if (chip) {
-      era = chip.dataset.era;
-      press("eras", chip);
+      const val = chip.dataset.era;
+      if (val === "ALL") {
+        selectedEras.clear();
+      } else {
+        if (selectedEras.has(val)) selectedEras.delete(val);
+        else selectedEras.add(val);
+      }
+      syncEraButtonsUI();
       loadList();
     }
   });
@@ -1247,6 +1604,9 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       body: JSON.stringify({
         username: $("profUser").value,
         badge: selectedBadge,
+        favoriteEra: $("profFavEra").value,
+        favoriteSongId: $("profFavSong").value,
+        isPrivate: $("profPrivate").checked,
         bio: $("profBio").value,
         accent: selectedAccent,
         newPassword: $("profPass").value,
@@ -1258,6 +1618,20 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     currentUser = data.user;
     syncUserUI();
     $("profileModal").close();
+  });
+
+  $("verifyUserForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const username = $("verifyUsernameInput").value.trim();
+    const res = await fetch("/api/admin/users/verify", {
+      method: "POST",
+      headers: adminHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ username }),
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || "Failed to verify user.");
+    alert(`${data.username} is now ${data.isVerified ? "a Verified Archivist ✓" : "unverified"}.`);
+    e.target.reset();
   });
 
   $("modalGrailBtn").addEventListener("click", () => {
@@ -1312,7 +1686,9 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
 
   $("addForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const payload = Object.fromEntries(new FormData(e.target));
+    const fd = new FormData(e.target);
+    const payload = Object.fromEntries(fd);
+    payload.openVerse = $("fOpenVerse").checked;
     const editId = payload.id;
     delete payload.id;
 
@@ -1336,6 +1712,7 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
       press("adminTabs", document.querySelector('[data-atab="manage"]'));
       $("adminPaneManage").hidden = false;
       $("adminPaneAdd").hidden = true;
+      $("adminPaneStaff").hidden = true;
       reload();
     }
   });
