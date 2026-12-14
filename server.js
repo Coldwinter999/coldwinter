@@ -6,19 +6,18 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "1mb" }));
 app.use(express.static(__dirname, { maxAge: "1h" }));
 
 const URI = process.env.MONGODB_URI;
 const PORT = process.env.PORT || 3000;
-const ADMIN_PIN = process.env.ADMIN_PIN || ""; // Optional: set in Render Environment tab
+const ADMIN_PIN = process.env.ADMIN_PIN || "";
 
 if (!URI) {
   console.error("FATAL: Missing MONGODB_URI environment variable.");
   process.exit(1);
 }
 
-// Single pooled MongoClient instance (prevents connection leaks)
 const client = new MongoClient(URI, {
   maxPoolSize: 5,
   minPoolSize: 1,
@@ -27,11 +26,9 @@ const client = new MongoClient(URI, {
 
 let tracksCol;
 
-// Middleware to protect write/delete routes if ADMIN_PIN is configured
 function requireAdmin(req, res, next) {
   if (!ADMIN_PIN) return next();
-  const provided = req.headers["x-admin-pin"];
-  if (provided !== ADMIN_PIN) {
+  if (req.headers["x-admin-pin"] !== ADMIN_PIN) {
     return res.status(401).json({ error: "Invalid Admin PIN" });
   }
   next();
@@ -42,56 +39,46 @@ async function init() {
   const db = client.db("juice_tracker");
   tracksCol = db.collection("tracks");
 
-  // Seed starter data only if collection is empty
   const count = await tracksCol.estimatedDocumentCount();
   if (count === 0) {
     await tracksCol.insertMany([
-      { title: "Lucid Dreams", alias: "Forget Me", era: "GB&GR", producers: "Nick Mira", year: 2017, status: "Released", notes: "Breakout single sampling Sting's 'Shape of My Heart'." },
-      { title: "All Girls Are the Same", alias: "N/A", era: "GB&GR", producers: "Nick Mira", year: 2017, status: "Released", notes: "Recorded in late 2017; debuted alongside Cole Bennett video." },
-      { title: "Robbery", alias: "N/A", era: "DRFL", producers: "Nick Mira", year: 2018, status: "Released", notes: "Lead single for Death Race For Love." },
-      { title: "Rental", alias: "Cha-Ching", era: "JW3", producers: "Seezyn", year: 2019, status: "Unreleased", notes: "Recorded during the 2019 JW3 sessions; samples anime soundtrack." },
-      { title: "Starstruck", alias: "N/A", era: "GB&GR", producers: "Nick Mira", year: 2018, status: "Unreleased", notes: "Acoustic-driven track recorded during the GB&GR era." },
-      { title: "Fine China", alias: "N/A", era: "WOD", producers: "Wheezy, Psymun", year: 2018, status: "Released", notes: "Lead single from the collaborative project with Future." },
-      { title: "KTM Drip", alias: "N/A", era: "JW3", producers: "Nick Mira, DT", year: 2019, status: "Released", notes: "Country-trap crossover track posthumously released on TPNE." },
-      { title: "Biscotti in the Air", alias: "N/A", era: "JW3", producers: "CBmix", year: 2019, status: "Unreleased", notes: "Previewed on Instagram Live in 2019." },
-      { title: "Empty", alias: "N/A", era: "DRFL", producers: "Nick Mira", year: 2018, status: "Released", notes: "Opening track on Death Race For Love." },
-      { title: "Call Me Whenever", alias: "N/A", era: "GB&GR", producers: "Nick Mira", year: 2018, status: "Snippet", notes: "Well-known 2018 studio snippet." }
+      { title: "Wrong Side Of The Bed (feat. Juice WRLD)", alias: "N/A", era: "WOD", producers: "Wheezy", year: 2018, dateAdded: "Dec 2, 2026", status: "Leaked", grail: false, notes: "Collaborative track recorded during WRLD On Drugs sessions." },
+      { title: "Cite", alias: "N/A", era: "JW3", producers: "Nick Mira", year: 2019, dateAdded: "Nov 25, 2026", status: "Leaked", grail: false, notes: "2019 studio recording." },
+      { title: "Info", alias: "N/A", era: "JW3", producers: "Seezyn", year: 2019, dateAdded: "Nov 25, 2026", status: "Leaked", grail: false, notes: "JW3 era track." },
+      { title: "Minute", alias: "N/A", era: "DRFL", producers: "Purps", year: 2018, dateAdded: "Nov 24, 2026", status: "Leaked", grail: false, notes: "Death Race For Love era recording." },
+      { title: "Wish Me Well", alias: "N/A", era: "JW3", producers: "Nick Mira, DT", year: 2019, dateAdded: "Nov 23, 2026", status: "Leaked", grail: true, notes: "Fan-favorite JW3 track." },
+      { title: "Rental", alias: "Cha-Ching", era: "JW3", producers: "Seezyn", year: 2019, dateAdded: "Oct 12, 2026", status: "Leaked", grail: true, notes: "Samples anime soundtrack; one of the most sought-after JW3 tracks." },
+      { title: "Lucid Dreams", alias: "Forget Me", era: "GB&GR", producers: "Nick Mira", year: 2017, dateAdded: "May 4, 2018", status: "Released", grail: false, notes: "Breakout single sampling Sting's 'Shape of My Heart'." },
+      { title: "Call Me Whenever", alias: "N/A", era: "GB&GR", producers: "Nick Mira", year: 2018, dateAdded: "Aug 19, 2026", status: "Snippet", grail: true, notes: "Well-known 2018 studio snippet." }
     ]);
-    console.log("Seeded starter tracks.");
   }
 
-  await tracksCol.createIndex({ era: 1, status: 1, year: -1 });
+  await tracksCol.createIndex({ era: 1, status: 1, grail: 1 });
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`999 Tracker running on port ${PORT}`);
+    console.log(`999 Archive running on port ${PORT}`);
   });
 }
 
-// GET /api/tracks?q=&era=&status=&sort=
+// GET /api/tracks?q=&era=&status=&grail=
 app.get("/api/tracks", async (req, res) => {
   try {
-    const { q = "", era = "ALL", status = "ALL", sort = "year_desc" } = req.query;
+    const { q = "", era = "ALL", status = "ALL", grail = "ALL" } = req.query;
     const filter = {};
 
     if (era !== "ALL") filter.era = era;
     if (status !== "ALL") filter.status = status;
+    if (grail === "true") filter.grail = true;
 
     if (q.trim()) {
       const safe = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const rx = new RegExp(safe, "i");
-      filter.$or = [{ title: rx }, { alias: rx }, { producers: rx }];
+      filter.$or = [{ title: rx }, { alias: rx }, { producers: rx }, { era: rx }];
     }
-
-    const sortMap = {
-      year_desc: { year: -1, title: 1 },
-      year_asc: { year: 1, title: 1 },
-      title_asc: { title: 1 },
-      title_desc: { title: -1 },
-    };
 
     const tracks = await tracksCol
       .find(filter)
-      .sort(sortMap[sort] || sortMap.year_desc)
+      .sort({ _id: -1 })
       .limit(2000)
       .toArray();
 
@@ -101,13 +88,19 @@ app.get("/api/tracks", async (req, res) => {
   }
 });
 
-// POST /api/tracks (Add single track)
+// POST /api/tracks
 app.post("/api/tracks", requireAdmin, async (req, res) => {
   try {
-    const { title, alias = "N/A", era, producers, year, status, notes = "" } = req.body;
+    const { title, alias = "N/A", era, producers, year, status, grail = false, notes = "" } = req.body;
     if (!title || !era || !status) {
       return res.status(400).json({ error: "Title, era, and status are required." });
     }
+
+    const now = new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
 
     const doc = {
       title: String(title).trim(),
@@ -115,7 +108,9 @@ app.post("/api/tracks", requireAdmin, async (req, res) => {
       era: String(era).trim(),
       producers: String(producers || "Unknown").trim(),
       year: Number(year) || 2019,
+      dateAdded: now,
       status: String(status).trim(),
+      grail: Boolean(grail),
       notes: String(notes).trim(),
     };
 
@@ -123,37 +118,6 @@ app.post("/api/tracks", requireAdmin, async (req, res) => {
     res.status(201).json({ ...doc, _id: result.insertedId });
   } catch (err) {
     res.status(500).json({ error: "Failed to add track" });
-  }
-});
-
-// POST /api/tracks/bulk (Import JSON array of tracks)
-app.post("/api/tracks/bulk", requireAdmin, async (req, res) => {
-  try {
-    const items = req.body;
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: "Expected a non-empty JSON array." });
-    }
-
-    const docs = items
-      .filter((item) => item && item.title)
-      .map((item) => ({
-        title: String(item.title).trim(),
-        alias: String(item.alias || "N/A").trim(),
-        era: String(item.era || "JW3").trim(),
-        producers: String(item.producers || "Unknown").trim(),
-        year: Number(item.year) || 2019,
-        status: String(item.status || "Unreleased").trim(),
-        notes: String(item.notes || "").trim(),
-      }));
-
-    if (docs.length === 0) {
-      return res.status(400).json({ error: "No valid tracks found in array." });
-    }
-
-    const result = await tracksCol.insertMany(docs);
-    res.status(201).json({ insertedCount: result.insertedCount });
-  } catch (err) {
-    res.status(500).json({ error: "Bulk import failed" });
   }
 });
 
@@ -170,7 +134,6 @@ app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
   }
 });
 
-// Clean graceful shutdown on Render restarts
 async function shutdown() {
   await client.close();
   process.exit(0);
