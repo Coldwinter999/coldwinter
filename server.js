@@ -48,7 +48,6 @@ const VALID_STATUSES = ["Released", "Obtained", "Snippet", "Unsurfaced"];
 const VALID_METHODS = ["None", "Official Drop", "Album Track", "SoundCloud", "Groupbuy", "Leak", "Snippet Preview"];
 const VALID_QUALITIES = ["CDQ", "Studio Bounce", "Mastered", "LQ Snippet", "Remaster", "Stem Edit"];
 
-// Hard-to-get achievement definitions + Admin badge
 const ACHIEVEMENT_DEFS = [
   { id: "Newcomer", desc: "Joined winter's vault", target: 1, adminOnly: false },
   { id: "Admin", desc: "Vault Owner & Lead Administrator", target: 1, adminOnly: true },
@@ -88,7 +87,6 @@ function normalizeEra(raw) {
 }
 
 function computeLevel(xp) {
-  // Progressive curve: higher levels take more XP
   const level = Math.min(99, Math.floor(Math.sqrt(xp / 25)) + 1);
   const currentFloor = Math.pow(level - 1, 2) * 25;
   const nextFloor = Math.pow(level, 2) * 25;
@@ -100,7 +98,7 @@ function computeLevel(xp) {
 async function logAudit(actor, action, target, details = "") {
   try {
     await auditCol.insertOne({
-      actor: actor || "winter (PIN)",
+      actor: actor || "winter",
       action,
       target,
       details,
@@ -213,7 +211,7 @@ async function requireAdmin(req, res, next) {
   if (ADMIN_PIN && req.headers["x-admin-pin"] === ADMIN_PIN) {
     return next();
   }
-  return res.status(401).json({ error: "Owner / Admin access required" });
+  return res.status(401).json({ error: "Admin access required" });
 }
 
 async function requireEditorOrAdmin(req, res, next) {
@@ -300,12 +298,10 @@ app.post("/api/auth/signup", async (req, res) => {
     }
 
     const usernameLower = username.toLowerCase();
-    // Case-insensitive unique username check
     if (await usersCol.findOne({ usernameLower })) {
       return res.status(409).json({ error: "Username already taken (case-insensitive)." });
     }
 
-    // Auto-follow "winter" on signup
     const initialFollowing = [];
     if (usernameLower !== "winter") {
       const winterDoc = await usersCol.findOne({ usernameLower: "winter" });
@@ -388,7 +384,7 @@ app.post("/api/auth/logout", async (req, res) => {
   res.json({ ok: true });
 });
 
-// --- Public Profiles, Username Search & Editor Directory ---
+// --- Public Profiles & Username Search ---
 app.get("/api/users/search", async (req, res) => {
   try {
     const q = String(req.query.q || "").trim().toLowerCase();
@@ -413,34 +409,6 @@ app.get("/api/users/search", async (req, res) => {
     );
   } catch {
     res.status(500).json({ error: "User search failed" });
-  }
-});
-
-app.get("/api/editors", async (_req, res) => {
-  try {
-    const staff = await usersCol
-      .find({ $or: [{ isEditor: true }, { isAdmin: true }, { isVerified: true }, { usernameLower: "winter" }] })
-      .project({ username: 1, bio: 1, badge: 1, accent: 1, isVerified: 1, isEditor: 1, isAdmin: 1, editsCount: 1, createdAt: 1, xp: 1 })
-      .toArray();
-
-    res.json(
-      staff.map((u) => ({
-        username: u.username,
-        bio: u.bio || "Vault Curator & Archivist",
-        badge: u.badge || "Archivist",
-        accent: u.accent || "#a78bfa",
-        isVerified: Boolean(u.isVerified),
-        isEditor: Boolean(u.isEditor),
-        isAdmin: Boolean(u.isAdmin || u.username.toLowerCase() === "winter"),
-        editsCount: u.editsCount || 0,
-        level: computeLevel(u.xp || 0).level,
-        joined: u.createdAt
-          ? new Date(u.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-          : "2026",
-      }))
-    );
-  } catch {
-    res.status(500).json({ error: "Failed to load editor directory" });
   }
 });
 
@@ -601,8 +569,9 @@ app.post("/api/users/grails/:trackId", requireUser, async (req, res) => {
 
     await usersCol.updateOne({ _id: req.user._id }, { $set: { grails: nextGrails } });
     const evaluated = await evaluateUserProgress({ ...req.user, grails: nextGrails });
+    const newCount = await usersCol.countDocuments({ grails: trackId });
 
-    res.json({ user: sanitizeUser(evaluated) });
+    res.json({ user: sanitizeUser(evaluated), grailCount: newCount, starred: !alreadySaved });
   } catch {
     res.status(500).json({ error: "Failed to update grails" });
   }
@@ -656,7 +625,7 @@ app.post("/api/admin/users/verify", requireAdmin, async (req, res) => {
   }
 });
 
-app.get("/api/audit", requireEditorOrAdmin, async (_req, res) => {
+app.get("/api/audit", requireAdmin, async (_req, res) => {
   try {
     const logs = await auditCol.find({}).sort({ createdAt: -1 }).limit(120).toArray();
     res.json(logs);
@@ -736,6 +705,8 @@ function buildTrackDoc(b, actorUsername, isNew = true) {
     duration: String(b.duration || "").trim(),
     year: Number(b.year) || 2019,
     coverArt: sanitizeUrl(b.coverArt),
+    audioUrl: sanitizeUrl(b.audioUrl),
+    snippetVideoUrl: sanitizeUrl(b.snippetVideoUrl),
     spotifyUrl: sanitizeUrl(b.spotifyUrl),
     appleMusicUrl: sanitizeUrl(b.appleMusicUrl),
     youtubeUrl: sanitizeUrl(b.youtubeUrl),
@@ -788,7 +759,6 @@ app.put("/api/tracks/:id", requireEditorOrAdmin, async (req, res) => {
     }
     await logAudit(actor, "EDIT_SONG", update.title, `${update.era} · ${update.status}`);
 
-    // Trigger Grail alerts if unsurfaced -> Obtained/Released
     const wasUnsurfaced = existing.status === "Snippet" || existing.status === "Unsurfaced";
     const nowSurfaced = update.status === "Obtained" || update.status === "Released";
     if (wasUnsurfaced && nowSurfaced) {
@@ -835,7 +805,6 @@ app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
   }
 });
 
-// SPA routes
 app.get(["/u/editor", "/u/editor/", "/u/:username", "/song/:id"], (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
@@ -884,6 +853,8 @@ async function start() {
         musicalKey: "C Minor",
         duration: "2:44",
         year: 2015,
+        audioUrl: "",
+        snippetVideoUrl: "",
         notes: "Early JuiceTheKidd SoundCloud release.",
         addedBy: "winter",
         lastEditedBy: "winter",
@@ -914,37 +885,9 @@ async function start() {
         musicalKey: "F# Minor",
         duration: "3:59",
         year: 2017,
+        audioUrl: "",
+        snippetVideoUrl: "",
         notes: "Originally released on JuiceWRLD 9 9 9 EP before re-releasing on GB&GR.",
-        addedBy: "winter",
-        lastEditedBy: "winter",
-        dateAdded: "Jan 10, 2026",
-      },
-      {
-        title: "All Girls Are The Same",
-        alias: "999",
-        features: "Solo",
-        era: "ND </3",
-        status: "Released",
-        producers: "Nick Mira",
-        engineer: "Max Lord",
-        session: "NOTHING'S DIFFERENT </3",
-        location: "Chicago, IL",
-        recordedDate: "Dec 2017",
-        firstPreviewed: "Dec 22, 2017",
-        surfacedDate: "Feb 26, 2018",
-        leakMethod: "SoundCloud",
-        mixQuality: "Mastered",
-        versions: "v1 (SoundCloud OG), v2 (GB&GR)",
-        ogFilename: "AGATS_999.wav",
-        bmiRegistered: true,
-        openVerse: false,
-        certification: "Multi-Platinum",
-        sampledSong: "",
-        bpm: 162,
-        musicalKey: "C Major",
-        duration: "2:45",
-        year: 2017,
-        notes: "Debuted on NOTHING'S DIFFERENT </3 EP.",
         addedBy: "winter",
         lastEditedBy: "winter",
         dateAdded: "Jan 10, 2026",
@@ -964,7 +907,7 @@ async function start() {
         surfacedDate: "",
         leakMethod: "Snippet Preview",
         mixQuality: "LQ Snippet",
-        versions: "v1 (IG Live Snippet)",
+        versions: "v1 (IG Live Snippet Video)",
         ogFilename: "",
         bmiRegistered: false,
         openVerse: true,
@@ -974,7 +917,9 @@ async function start() {
         musicalKey: "C# Minor",
         duration: "2:54",
         year: 2018,
-        notes: "Iconic 2018 studio preview.",
+        audioUrl: "",
+        snippetVideoUrl: "",
+        notes: "Iconic 2018 IG Live video snippet.",
         addedBy: "winter",
         lastEditedBy: "winter",
         dateAdded: "Feb 02, 2026",
@@ -1004,70 +949,12 @@ async function start() {
         musicalKey: "G Minor",
         duration: "3:45",
         year: 2019,
+        audioUrl: "",
+        snippetVideoUrl: "",
         notes: "Recorded during Outsiders (JW3) sessions.",
         addedBy: "winter",
         lastEditedBy: "winter",
         dateAdded: "Mar 14, 2026",
-      },
-      {
-        title: "Never Switch",
-        alias: "N/A",
-        features: "Solo",
-        era: "GB&GR",
-        status: "Unsurfaced",
-        producers: "Nick Mira",
-        engineer: "Unknown",
-        session: "2018 Studio Sessions",
-        location: "Los Angeles, CA",
-        recordedDate: "May 2018",
-        firstPreviewed: "Jun 10, 2018",
-        surfacedDate: "",
-        leakMethod: "Snippet Preview",
-        mixQuality: "LQ Snippet",
-        versions: "v1 (Studio Preview)",
-        ogFilename: "",
-        bmiRegistered: false,
-        openVerse: false,
-        certification: "None",
-        sampledSong: "",
-        bpm: 142,
-        musicalKey: "A Minor",
-        duration: "3:12",
-        year: 2018,
-        notes: "Highly sought-after unsurfaced GB&GR track.",
-        addedBy: "winter",
-        lastEditedBy: "winter",
-        dateAdded: "Apr 19, 2026",
-      },
-      {
-        title: "The Party Never Ends (Intro)",
-        alias: "TPNE",
-        features: "Solo",
-        era: "POST",
-        status: "Released",
-        producers: "Benny Blanco, Cashmere Cat",
-        engineer: "Max Lord",
-        session: "Posthumous Compilation (LND / FD / TPNE)",
-        location: "Los Angeles, CA",
-        recordedDate: "2019",
-        firstPreviewed: "Nov 2024",
-        surfacedDate: "Nov 29, 2024",
-        leakMethod: "Album Track",
-        mixQuality: "Mastered",
-        versions: "v1 (Album Release)",
-        ogFilename: "",
-        bmiRegistered: true,
-        openVerse: false,
-        certification: "None",
-        sampledSong: "",
-        bpm: 124,
-        musicalKey: "D Minor",
-        duration: "2:20",
-        year: 2024,
-        notes: "All posthumous releases (LND, FD, TPNE) are grouped under POST.",
-        addedBy: "winter",
-        lastEditedBy: "winter",
-        dateAdded: "May 01, 2026",
       },
     ]);
   }
