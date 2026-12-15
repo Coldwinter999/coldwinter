@@ -30,45 +30,86 @@ body{
   -webkit-font-smoothing:antialiased;
   display:flex;
 }
-body.nav-collapsed{--nav-w:66px}
+body.nav-collapsed{--nav-w:68px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 
-/* Smooth Collapsible Sidenav */
-.sidenav{
-  width:var(--nav-w);
-  background:var(--side);
-  border-right:1px solid var(--line);
+/* Sidenav Wrapper (holds sidenav + connected edge handle) */
+.sidenav-wrap{
   position:fixed;
   inset:0 auto 0 0;
+  width:var(--nav-w);
   z-index:30;
+  transition:width .28s var(--ease),transform .28s var(--ease);
+  will-change:width,transform;
+}
+
+.sidenav{
+  width:100%;
+  height:100%;
+  background:var(--side);
+  border-right:1px solid var(--line);
   display:flex;
   flex-direction:column;
   justify-content:space-between;
-  padding:16px 12px;
-  transition:width .26s var(--ease),transform .26s var(--ease);
-  will-change:width,transform;
+  padding:18px 12px;
   overflow-x:hidden;
   overflow-y:auto;
 }
 
+/* Connected Edge Collapse/Uncollapse Handle */
+.edge-toggle{
+  position:absolute;
+  top:22px;
+  right:-13px;
+  width:26px;
+  height:26px;
+  border-radius:999px;
+  background:var(--panel);
+  border:1px solid var(--line2);
+  color:var(--dim);
+  display:grid;
+  place-items:center;
+  z-index:35;
+  box-shadow:0 4px 12px rgba(0,0,0,.55);
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.edge-toggle:hover{
+  background:var(--hover);
+  border-color:var(--violet);
+  color:var(--text);
+  transform:scale(1.06);
+}
+.edge-toggle svg{
+  width:14px;
+  height:14px;
+  stroke:currentColor;
+  stroke-width:2.1;
+  fill:none;
+  transition:transform .28s var(--ease);
+}
+body.nav-collapsed .edge-toggle svg{
+  transform:rotate(180deg);
+}
+
+/* Text-only Brand Header */
 .brand{
   display:flex;
   align-items:center;
-  gap:11px;
-  padding:4px 8px 18px;
+  min-height:28px;
+  padding:2px 10px 18px;
+  font-size:15px;
   font-weight:700;
-  letter-spacing:-.02em;
+  letter-spacing:-.025em;
   white-space:nowrap;
 }
-.brand-dot{
-  width:10px;
-  height:10px;
-  border-radius:3px;
-  background:var(--violet);
-  box-shadow:0 0 14px var(--violet);
-  flex-shrink:0;
+.brand-short{
+  display:none;
+  font-weight:700;
+  font-size:15px;
+  color:var(--violet);
 }
+
 .brand-text,.snav-text,.snav-badge,.user-meta,.nav-section-title{
   transition:opacity .18s var(--ease);
 }
@@ -120,15 +161,17 @@ button{font:inherit;color:inherit;cursor:pointer}
   min-width:0;
 }
 .snav-ico{
-  width:17px;
-  height:17px;
+  width:18px;
+  height:18px;
   stroke:currentColor;
-  stroke-width:1.8;
+  stroke-width:1.75;
+  stroke-linecap:round;
+  stroke-linejoin:round;
   fill:none;
   flex-shrink:0;
-  transition:stroke .16s ease,transform .16s ease;
+  transition:stroke .16s ease,transform .18s var(--ease);
 }
-.snav-btn:hover .snav-ico{transform:translateX(1px)}
+.snav-btn:hover .snav-ico{transform:scale(1.06)}
 .snav-btn[aria-pressed="true"] .snav-ico{stroke:var(--violet)}
 .snav-badge{
   font-size:11px;
@@ -199,9 +242,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 
 /* Collapsed Desktop Rail State */
-body.nav-collapsed .sidenav{padding:16px 10px}
+body.nav-collapsed .sidenav{padding:18px 10px}
 body.nav-collapsed .brand{justify-content:center;padding-inline:0}
-body.nav-collapsed .brand-text,
+body.nav-collapsed .brand-text{display:none}
+body.nav-collapsed .brand-short{display:inline}
 body.nav-collapsed .nav-section-title,
 body.nav-collapsed .snav-text,
 body.nav-collapsed .snav-badge,
@@ -224,7 +268,7 @@ body.nav-collapsed .user-trigger{justify-content:center;gap:0}
   min-width:0;
   display:flex;
   flex-direction:column;
-  transition:margin-left .26s var(--ease);
+  transition:margin-left .28s var(--ease);
 }
 .topbar{
   position:sticky;
@@ -237,23 +281,22 @@ body.nav-collapsed .user-trigger{justify-content:center;gap:0}
 .topbar-inner{
   max-width:1120px;
   margin:0 auto;
-  padding:12px 28px;
+  padding:13px 28px;
   display:flex;
   align-items:center;
   gap:12px;
 }
-.toggle-btn{
+.mobile-menu-btn{
+  display:none;
   background:var(--panel);
   border:1px solid var(--line);
   border-radius:8px;
   width:32px;
   height:32px;
-  display:grid;
   place-items:center;
   color:var(--dim);
-  transition:border-color .15s,color .15s;
 }
-.toggle-btn:hover{border-color:var(--line2);color:var(--text)}
+.mobile-menu-btn:hover{border-color:var(--line2);color:var(--text)}
 .crumb{font-weight:600}
 
 .main-wrap{
@@ -283,8 +326,10 @@ body.mobile-open .backdrop{
 
 @media(max-width:860px){
   body.nav-collapsed{--nav-w:244px}
-  .sidenav{transform:translateX(-100%)}
-  body.mobile-open .sidenav{transform:translateX(0)}
+  .sidenav-wrap{transform:translateX(-100%)}
+  body.mobile-open .sidenav-wrap{transform:translateX(0)}
+  .edge-toggle{display:none}
+  .mobile-menu-btn{display:grid}
   .shell{margin-left:0!important}
   .topbar-inner,.main-wrap{padding-inline:16px}
 }
@@ -297,59 +342,73 @@ body.mobile-open .backdrop{
 
 <div class="backdrop" id="backdrop"></div>
 
-<!-- Smooth Left Sidenav -->
-<aside class="sidenav" aria-label="Primary Navigation">
-  <div>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span class="brand-text">winter's vault</span>
+<!-- Smooth Left Sidenav with Connected Edge Handle -->
+<div class="sidenav-wrap">
+  <button class="edge-toggle" id="edgeToggleBtn" title="Collapse sidebar (Ctrl+B)" aria-label="Collapse sidebar" aria-expanded="true">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+
+  <aside class="sidenav" aria-label="Primary Navigation">
+    <div>
+      <div class="brand">
+        <span class="brand-text">winter's vault</span>
+        <span class="brand-short" aria-hidden="true">wv</span>
+      </div>
+
+      <div class="nav-section-title">Vault</div>
+
+      <button class="snav-btn" data-view="tracker" aria-pressed="true" title="Tracker">
+        <span class="snav-left">
+          <!-- Audio / Discography Waveform Icon -->
+          <svg class="snav-ico" viewBox="0 0 24 24">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span class="snav-text">Tracker</span>
+        </span>
+        <span class="snav-badge" id="trackerCount">0</span>
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button class="snav-btn" data-view="credits" aria-pressed="false" title="Credits">
+        <span class="snav-left">
+          <!-- Clean Sparkle / Contributors Icon -->
+          <svg class="snav-ico" viewBox="0 0 24 24">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+          </svg>
+          <span class="snav-text">Credits</span>
+        </span>
+      </button>
     </div>
 
-    <div class="nav-section-title">Vault</div>
-
-    <button class="snav-btn" data-view="tracker" aria-pressed="true" title="Tracker">
-      <span class="snav-left">
-        <svg class="snav-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-        <span class="snav-text">Tracker</span>
-      </span>
-      <span class="snav-badge" id="trackerCount">0</span>
-    </button>
-
-    <div class="nav-divider"></div>
-
-    <button class="snav-btn" data-view="credits" aria-pressed="false" title="Credits">
-      <span class="snav-left">
-        <svg class="snav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span class="snav-text">Credits</span>
-      </span>
-    </button>
-  </div>
-
-  <!-- User Profile Card -->
-  <div class="user-card">
-    <button class="user-trigger" id="profileBtn" title="Account">
-      <div class="avatar">W</div>
-      <div class="user-meta">
-        <div class="uname">winter</div>
-        <div class="usub">Vault Curator</div>
-      </div>
-    </button>
-    <button class="gear-btn" id="settingsBtn" title="Settings" aria-label="Settings">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
-  </div>
-</aside>
+    <!-- User Profile Card -->
+    <div class="user-card">
+      <button class="user-trigger" id="profileBtn" title="Account">
+        <div class="avatar">W</div>
+        <div class="user-meta">
+          <div class="uname">winter</div>
+          <div class="usub">Vault Curator</div>
+        </div>
+      </button>
+      <button class="gear-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+</div>
 
 <!-- Main Shell -->
 <div class="shell">
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="toggle-btn" id="toggleNavBtn" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
       </button>
       <span class="crumb" id="crumb">Tracker</span>
@@ -367,9 +426,17 @@ body.mobile-open .backdrop{
   const $ = (id) => document.getElementById(id);
   const isMobile = () => window.matchMedia("(max-width: 860px)").matches;
 
+  function syncEdgeAria(collapsed) {
+    const btn = $("edgeToggleBtn");
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)";
+    btn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+  }
+
   // Restore desktop collapsed preference without layout flash
   if (!isMobile() && localStorage.getItem("nav_collapsed") === "1") {
     document.body.classList.add("nav-collapsed");
+    syncEdgeAria(true);
   }
 
   function toggleNav() {
@@ -378,6 +445,7 @@ body.mobile-open .backdrop{
     } else {
       const collapsed = document.body.classList.toggle("nav-collapsed");
       localStorage.setItem("nav_collapsed", collapsed ? "1" : "0");
+      syncEdgeAria(collapsed);
     }
   }
 
@@ -401,8 +469,12 @@ body.mobile-open .backdrop{
 
   // Single delegated listener (zero per-element memory leaks)
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#toggleNavBtn")) return toggleNav();
-    if (e.target.id === "backdrop") return document.body.classList.remove("mobile-open");
+    if (e.target.closest("#edgeToggleBtn") || e.target.closest("#mobileMenuBtn")) {
+      return toggleNav();
+    }
+    if (e.target.id === "backdrop") {
+      return document.body.classList.remove("mobile-open");
+    }
 
     const navBtn = e.target.closest("[data-view]");
     if (navBtn) return switchView(navBtn.dataset.view);
