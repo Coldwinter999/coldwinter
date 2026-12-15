@@ -3,350 +3,321 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>winter's vault · Juice WRLD tracker</title>
+<title>winter's vault</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--side:#070708;--panel:#0a0a0b;--hover:#121214;--line:#1f1f23;--line2:#2e2e34;--text:#ededef;--dim:#8b8b93;--violet:#a78bfa;--ok:#3ddc97;--warn:#f5b942;--info:#5aa9ff;color-scheme:dark}
+:root{
+  --bg:#000;
+  --side:#070708;
+  --panel:#0b0b0d;
+  --hover:#131317;
+  --line:#1e1e23;
+  --line2:#2c2c34;
+  --text:#ededef;
+  --dim:#8b8b94;
+  --violet:#a78bfa;
+  --nav-w:244px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:dark;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(900px 360px at 58% -120px,rgba(167,139,250,.13),transparent),var(--bg);background-repeat:no-repeat;min-height:100vh;color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+body{
+  background:radial-gradient(900px 360px at 58% -120px,rgba(167,139,250,.12),transparent),var(--bg);
+  background-repeat:no-repeat;
+  min-height:100vh;
+  color:var(--text);
+  font:14px/1.5 Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+}
+body.nav-collapsed{--nav-w:66px}
+button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 
-/* Collapsible Left Sidenav */
-.sidenav{width:240px;background:var(--side);border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:16px 12px;transition:width .2s ease;overflow-y:auto}
-.brand{font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;padding:4px 8px 18px;white-space:nowrap;overflow:hidden}
-.brand-dot{width:10px;height:10px;border-radius:3px;background:var(--violet);box-shadow:0 0 14px var(--violet);flex-shrink:0}
+/* Smooth Collapsible Sidenav */
+.sidenav{
+  width:var(--nav-w);
+  background:var(--side);
+  border-right:1px solid var(--line);
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:30;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:16px 12px;
+  transition:width .26s var(--ease),transform .26s var(--ease);
+  will-change:width,transform;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
 
-/* Sidenav Dropdown Section ("Tracker") */
-.nav-drop-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding:6px 10px;border-radius:8px;white-space:nowrap}
-.nav-drop-btn:hover{color:var(--text);background:var(--panel)}
-.nav-chevron{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;transition:transform .18s ease}
-.nav-drop-btn[aria-expanded="false"] .nav-chevron{transform:rotate(-90deg)}
-.nav-drop-list{padding-top:2px}
-.nav-drop-list[hidden]{display:none!important}
-.nav-divider{height:1px;background:var(--line);margin:10px 8px}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:4px 8px 18px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  white-space:nowrap;
+}
+.brand-dot{
+  width:10px;
+  height:10px;
+  border-radius:3px;
+  background:var(--violet);
+  box-shadow:0 0 14px var(--violet);
+  flex-shrink:0;
+}
+.brand-text,.snav-text,.snav-badge,.user-meta,.nav-section-title{
+  transition:opacity .18s var(--ease);
+}
 
-.snav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:1px solid transparent;border-radius:10px;padding:8px 10px;color:var(--dim);margin-bottom:2px;text-align:left;white-space:nowrap;overflow:hidden}
-.snav-btn:hover{background:var(--panel);color:var(--text)}
-.snav-btn[aria-pressed="true"]{background:var(--hover);border-color:var(--line);color:var(--text);font-weight:600}
-.snav-left{display:flex;align-items:center;gap:10px;min-width:0}
-.snav-ico{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;flex-shrink:0}
+.nav-section-title{
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--dim);
+  padding:4px 10px 6px;
+  white-space:nowrap;
+}
+.nav-divider{
+  height:1px;
+  background:var(--line);
+  margin:10px 8px;
+}
+
+.snav-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:none;
+  border:1px solid transparent;
+  border-radius:10px;
+  padding:9px 10px;
+  color:var(--dim);
+  margin-bottom:3px;
+  text-align:left;
+  white-space:nowrap;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.snav-btn:hover{
+  background:var(--panel);
+  color:var(--text);
+}
+.snav-btn[aria-pressed="true"]{
+  background:var(--hover);
+  border-color:var(--line);
+  color:var(--text);
+  font-weight:600;
+}
+.snav-left{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:0;
+}
+.snav-ico{
+  width:17px;
+  height:17px;
+  stroke:currentColor;
+  stroke-width:1.8;
+  fill:none;
+  flex-shrink:0;
+  transition:stroke .16s ease,transform .16s ease;
+}
+.snav-btn:hover .snav-ico{transform:translateX(1px)}
 .snav-btn[aria-pressed="true"] .snav-ico{stroke:var(--violet)}
-.snav-count{font-size:12px;color:var(--dim)}
-.snav-btn[aria-pressed="true"] .snav-count{color:var(--violet)}
-.alert-badge{background:var(--warn);color:#000;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px}
+.snav-badge{
+  font-size:11px;
+  font-weight:600;
+  color:var(--dim);
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:1px 7px;
+  border-radius:999px;
+}
+.snav-btn[aria-pressed="true"] .snav-badge{
+  color:var(--violet);
+  border-color:rgba(167,139,250,.35);
+}
 
-/* Profile Card in Sidenav */
-.user-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden;margin-top:12px}
-.user-profile-link{background:none;border:0;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;flex:1}
-.user-profile-link:hover .uname{color:var(--violet)}
-.avatar{width:28px;height:28px;border-radius:50%;background:var(--violet);color:#000;font-weight:700;font-size:12px;display:grid;place-items:center;flex-shrink:0}
-.uname{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
-.usub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.settings-gear-btn{background:none;border:1px solid transparent;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;color:var(--dim);flex-shrink:0}
-.settings-gear-btn:hover{background:var(--hover);border-color:var(--line2);color:var(--text)}
-.settings-gear-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;pointer-events:none}
-.auth-cta{width:100%;background:var(--text);color:#000;border:0;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap}
-.auth-cta:hover{background:#fff}
+/* Bottom Profile Card */
+.user-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  white-space:nowrap;
+}
+.user-trigger{
+  background:none;
+  border:0;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  flex:1;
+  text-align:left;
+}
+.avatar{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:var(--violet);
+  color:#000;
+  font-weight:700;
+  font-size:12px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.uname{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.usub{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.gear-btn{
+  background:none;
+  border:1px solid transparent;
+  border-radius:8px;
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  color:var(--dim);
+  flex-shrink:0;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.gear-btn:hover{
+  background:var(--hover);
+  border-color:var(--line2);
+  color:var(--text);
+}
 
-/* Collapsed Sidenav State */
-body.nav-collapsed .sidenav{width:64px;padding:16px 8px}
+/* Collapsed Desktop Rail State */
+body.nav-collapsed .sidenav{padding:16px 10px}
+body.nav-collapsed .brand{justify-content:center;padding-inline:0}
 body.nav-collapsed .brand-text,
-body.nav-collapsed .nav-drop-btn,
+body.nav-collapsed .nav-section-title,
 body.nav-collapsed .snav-text,
-body.nav-collapsed .snav-count,
-body.nav-collapsed .user-text,
-body.nav-collapsed .user-profile-link{display:none}
-body.nav-collapsed .nav-drop-list{display:block!important}
-body.nav-collapsed .brand{justify-content:center;padding:4px 0 18px}
-body.nav-collapsed .snav-btn{justify-content:center;padding:9px 0}
-body.nav-collapsed .user-box{padding:8px 0;justify-content:center}
-body.nav-collapsed .auth-cta{font-size:11px;padding:6px 4px}
-body.nav-collapsed .shell{margin-left:64px}
+body.nav-collapsed .snav-badge,
+body.nav-collapsed .user-meta,
+body.nav-collapsed .gear-btn{
+  opacity:0;
+  width:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+body.nav-collapsed .snav-btn{justify-content:center;padding:10px 0}
+body.nav-collapsed .snav-left{gap:0}
+body.nav-collapsed .user-card{padding:8px 0;justify-content:center}
+body.nav-collapsed .user-trigger{justify-content:center;gap:0}
 
 /* Main Content Shell */
-.shell{margin-left:240px;flex:1;min-width:0;display:flex;flex-direction:column;transition:margin-left .2s ease}
-.wrap{max-width:1140px;width:100%;margin:0 auto;padding:0 28px}
-
-.bar{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
-.toggle-nav{background:var(--panel);border:1px solid var(--line);border-radius:8px;width:32px;height:32px;display:grid;place-items:center;color:var(--dim)}
-.toggle-nav:hover{color:var(--text);border-color:var(--line2)}
-.crumb{font-weight:600;margin-right:auto}
-.search{position:relative;flex:0 1 380px}
-.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 66px 8px 16px}
-.search kbd{position:absolute;right:12px;top:8px;font:11px/1.6 inherit;color:var(--dim);border:1px solid var(--line2);border-radius:5px;padding:0 6px}
-.btn{background:var(--text);color:#000;border:0;border-radius:999px;padding:8px 18px;font-weight:600}
-.btn:hover{background:#fff}
-.btn-ghost{background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:7px 15px;color:var(--dim);font-weight:500}
-.btn-ghost:hover{color:var(--text);background:var(--hover)}
-.btn-ghost.unlocked{border-color:rgba(167,139,250,.45);color:var(--violet)}
-
-main{padding-bottom:84px}
-h1{font-size:34px;letter-spacing:-.035em;margin-top:32px}
-.lead{color:var(--dim);margin-bottom:22px}
-h2{font-size:14px;font-weight:600}
-.sub{color:var(--dim);margin:24px 0 10px}
-
-/* Credits View Cards */
-.credits-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
-.credit-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
-.credit-role{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--violet)}
-.credit-name{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
-.credit-desc{font-size:13px;color:var(--dim);line-height:1.5}
-
-/* Verified Archivist Checkmark & Editor Pill */
-.v-check{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--info);color:#000;font-size:10px;font-weight:800;flex-shrink:0}
-.ed-pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(90,169,255,.15);color:var(--info);border:1px solid rgba(90,169,255,.3);margin-left:6px;vertical-align:middle}
-
-/* Public Profile View Card & Stats */
-.pub-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
-.pub-left{display:flex;align-items:center;gap:16px}
-.pub-avatar{width:60px;height:60px;border-radius:50%;font-size:24px;font-weight:700;color:#000;display:grid;place-items:center;flex-shrink:0}
-.user-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(167,139,250,.15);color:var(--violet);border:1px solid rgba(167,139,250,.3);margin-left:8px;vertical-align:middle}
-.lvl-pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(61,220,151,.14);color:var(--ok);border:1px solid rgba(61,220,151,.3);margin-left:6px;vertical-align:middle}
-.pub-badges-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.mini-pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line2);color:var(--dim);position:relative;cursor:default}
-
-/* Badge Tooltip Popup */
-[data-tip]{position:relative}
-[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(4px);background:#18181c;color:var(--text);border:1px solid var(--line2);padding:5px 9px;border-radius:8px;font-size:11px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.6)}
-[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
-
-.pub-stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
-.pub-stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.pub-stat span{display:block;font-size:11px;color:var(--dim)}
-.pub-stat strong{font-size:16px;font-weight:600;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Achievement Selector Cards & Progress Bars in Settings */
-.lvl-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:4px}
-.lvl-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px}
-.prog-track{width:100%;height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:5px}
-.prog-fill{height:100%;background:var(--violet);border-radius:999px;transition:width .25s ease}
-
-.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
-.ach-card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;text-align:left;display:flex;flex-direction:column;gap:2px}
-.ach-card.unlocked:hover{border-color:var(--violet)}
-.ach-card.equipped{border-color:var(--violet);background:rgba(167,139,250,.1)}
-.ach-card.locked{opacity:.65;cursor:not-allowed}
-.ach-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:12px;gap:4px}
-.ach-rarity{font-size:10px;color:var(--ok);font-weight:500}
-.ach-desc{font-size:11px;color:var(--dim)}
-
-/* Grail Alert Banner */
-.alert-banner{background:rgba(245,185,66,.08);border:1px solid rgba(245,185,66,.28);border-radius:14px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.alert-banner strong{color:var(--warn);display:block;font-size:13px}
-.alert-banner span{font-size:13px;color:var(--text)}
-
-.recent{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;text-align:left}
-.card:hover{background:var(--hover);border-color:var(--line2)}
-.card strong{display:block;font-size:15px;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card small{color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Multi-Era Filter Bar & Summary Bar */
-.filter-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 0 12px}
-.eras{display:flex;gap:6px;overflow-x:auto;padding:2px}
-.era{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--dim);white-space:nowrap}
-.era:hover{color:var(--text);border-color:var(--line2)}
-.era[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#000;font-weight:600}
-
-.summary-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:12px;color:var(--dim)}
-.clear-btn{background:none;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;font-size:11px;color:var(--text)}
-.clear-btn:hover{border-color:var(--violet);color:var(--violet)}
-
-/* Track Table & Cover Thumbnail */
-.table{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.row{width:100%;display:grid;grid-template-columns:2.2fr 78px 1.1fr 1.2fr 105px 54px;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
-.row>span,.row>button{min-width:0}
-.row-hover:hover{background:var(--hover)}
-.colhead{border-top:0;color:var(--dim);font-size:12px}
-.title-cell{display:flex;align-items:center;gap:10px;min-width:0}
-.cover-thumb{width:32px;height:32px;border-radius:7px;object-fit:cover;background:var(--hover);border:1px solid var(--line2);flex-shrink:0}
-.row-link{background:none;border:0;text-align:left;font-weight:600;color:var(--text);overflow-wrap:anywhere}
-.row-link:hover{color:var(--violet)}
-.rank-num{display:inline-block;width:24px;color:var(--dim);font-weight:700;font-size:12px}
-.rank-top{color:var(--violet)}
-.tag-pill{font-size:10px;font-weight:600;border-radius:999px;padding:2px 7px;margin-left:6px;white-space:nowrap;vertical-align:middle}
-.grail-tag{color:var(--violet);background:rgba(167,139,250,.14)}
-.open-tag{color:var(--ok);background:rgba(61,220,151,.14)}
-.cert-tag{color:var(--warn);background:rgba(245,185,66,.14)}
-.muted{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dim);margin-right:7px;vertical-align:middle}
-.st-Released::before{background:var(--ok)}.st-Obtained::before{background:var(--warn)}.st-Snippet::before{background:var(--info)}.st-Unsurfaced::before{background:var(--violet)}
-.star-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--dim)}
-.star-btn:hover{border-color:var(--violet);color:var(--violet)}
-.star-btn.active{background:rgba(167,139,250,.15);border-color:var(--violet);color:var(--violet)}
-
-/* Smooth Skeleton Loading */
-.skel-row{display:grid;grid-template-columns:2.2fr 78px 1.1fr 1.2fr 105px 54px;gap:12px;padding:14px 18px;border-top:1px solid var(--line)}
-.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--hover) 25%,#1b1b20 50%,var(--hover) 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
-/* Custom Empty-State & 404 Illustrations */
-.empty-state{padding:56px 24px;text-align:center;color:var(--dim);border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px}
-.empty-state svg{width:56px;height:56px;stroke:var(--line2);stroke-width:1.4;fill:none}
-.empty-state strong{color:var(--text);font-size:15px}
-
-/* Floating Jump to Top Button */
-.jump-top{position:fixed;right:24px;bottom:24px;z-index:25;background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:9px 14px;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s,transform .2s,border-color .15s}
-.jump-top.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
-.jump-top:hover{border-color:var(--violet);color:var(--violet)}
-
-.dup-warn{background:rgba(245,185,66,.1);border:1px solid rgba(245,185,66,.35);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:12px}
-
-/* Streaming Links Row in Track Modal */
-.stream-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.stream-btn{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:600;text-decoration:none;color:var(--text)}
-.stream-btn:hover{border-color:var(--violet);color:var(--violet)}
-.modal-cover{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--line2);flex-shrink:0}
-
-/* Slide-over Sheets */
-dialog{position:fixed;inset:0 0 0 auto;margin:0 0 0 auto;width:min(480px,100%);height:100%;max-height:100%;background:var(--panel);color:var(--text);border:0;border-left:1px solid var(--line2)}
-dialog.wide{width:min(660px,100%)}
-dialog[open]{animation:slide .22s ease}
-dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
-@keyframes slide{from{transform:translateX(32px);opacity:0}}
-.sheet{min-height:100%;padding:26px;display:flex;flex-direction:column;overflow-y:auto}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-.head h2{font-size:22px;letter-spacing:-.02em}
-.x{background:none;border:0;font-size:24px;line-height:1;color:var(--dim)}
-dl{margin:16px 0;border-top:1px solid var(--line)}
-dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
-dt{color:var(--dim);flex-shrink:0}
-dd{text-align:right;overflow-wrap:anywhere}
-.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.danger{background:none;border:1px solid #5c2626;border-radius:999px;color:#ff7b7b;padding:7px 16px}
-.danger:hover{background:#1c0c0c}
-form{display:grid;gap:10px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-form input,form select,form textarea,.admin-search{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:9px 12px}
-.check-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);padding:4px 2px}
-.check-row input{width:auto}
-
-.swatches{display:flex;gap:8px;align-items:center}
-.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent}
-.swatch.active{border-color:#fff;transform:scale(1.1)}
-
-.admin-tabs,.auth-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
-.atab{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--dim);font-size:13px}
-.atab[aria-pressed="true"]{background:var(--text);color:#000;border-color:var(--text);font-weight:600}
-.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
-.mini-stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.mini-stat span{display:block;font-size:11px;color:var(--dim)}
-.mini-stat strong{font-size:18px;font-weight:600}
-.admin-list{display:grid;gap:6px;margin-top:10px;max-height:55vh;overflow-y:auto;padding-right:4px}
-.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.admin-item-info{min-width:0}
-.admin-item-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.admin-item-sub{font-size:12px;color:var(--dim)}
-.admin-item-btns{display:flex;gap:6px;flex-shrink:0}
-.icon-pill{background:var(--panel);border:1px solid var(--line2);border-radius:7px;padding:4px 9px;font-size:12px;color:var(--dim)}
-.icon-pill:hover{color:var(--text);border-color:var(--text)}
-.icon-pill.del:hover{color:#ff7b7b;border-color:#5c2626}
-[hidden]{display:none!important}
-
-@media(max-width:900px){
-  .sidenav{display:none}
-  .shell{margin-left:0!important}
-  .toggle-nav{display:none}
-  .wrap{padding-left:16px;padding-right:16px}
-  .search{flex:1 1 100%;order:3}
-  .recent,.pub-stats-grid,.credits-grid{grid-template-columns:1fr 1fr}
-  .row{grid-template-columns:1fr auto 46px;gap:2px 10px}
-  .row .prod,.row .loc,.colhead{display:none}
+.shell{
+  margin-left:var(--nav-w);
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  transition:margin-left .26s var(--ease);
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(0,0,0,.75);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:1120px;
+  margin:0 auto;
+  padding:12px 28px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.toggle-btn{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  color:var(--dim);
+  transition:border-color .15s,color .15s;
+}
+.toggle-btn:hover{border-color:var(--line2);color:var(--text)}
+.crumb{font-weight:600}
+
+.main-wrap{
+  max-width:1120px;
+  width:100%;
+  margin:0 auto;
+  padding:32px 28px;
+}
+h1{font-size:32px;letter-spacing:-.03em;margin-bottom:6px}
+.lead{color:var(--dim)}
+
+/* Mobile Drawer Backdrop */
+.backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(3px);
+  z-index:25;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .22s ease;
+}
+body.mobile-open .backdrop{
+  opacity:1;
+  pointer-events:auto;
+}
+
+@media(max-width:860px){
+  body.nav-collapsed{--nav-w:244px}
+  .sidenav{transform:translateX(-100%)}
+  body.mobile-open .sidenav{transform:translateX(0)}
+  .shell{margin-left:0!important}
+  .topbar-inner,.main-wrap{padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
 </style>
 </head>
 <body>
 
-<!-- Collapsible Left Sidenav -->
-<aside class="sidenav">
+<div class="backdrop" id="backdrop"></div>
+
+<!-- Smooth Left Sidenav -->
+<aside class="sidenav" aria-label="Primary Navigation">
   <div>
     <div class="brand">
       <span class="brand-dot"></span>
       <span class="brand-text">winter's vault</span>
     </div>
 
-    <!-- Tracker Dropdown Section -->
-    <button class="nav-drop-btn" id="trackerDropBtn" aria-expanded="true">
-      <span>Tracker</span>
-      <svg class="nav-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    <div class="nav-section-title">Vault</div>
+
+    <button class="snav-btn" data-view="tracker" aria-pressed="true" title="Tracker">
+      <span class="snav-left">
+        <svg class="snav-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="snav-text">Tracker</span>
+      </span>
+      <span class="snav-badge" id="trackerCount">0</span>
     </button>
-
-    <div class="nav-drop-list" id="tabs">
-      <button class="snav-btn" data-nav="ALL" aria-pressed="true" title="All songs">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-          <span class="snav-text">All songs</span>
-        </span>
-        <span class="snav-count" data-count="ALL">0</span>
-      </button>
-
-      <button class="snav-btn" data-nav="LEADERBOARD" aria-pressed="false" title="Grail Leaderboard">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></svg>
-          <span class="snav-text">Grail Leaderboard</span>
-        </span>
-        <span class="snav-count" data-count="LEADERBOARD">0</span>
-      </button>
-
-      <button class="snav-btn" data-nav="Released" aria-pressed="false" title="Discography">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
-          <span class="snav-text">Discography</span>
-        </span>
-        <span class="snav-count" data-count="Released">0</span>
-      </button>
-
-      <button class="snav-btn" data-nav="Obtained" aria-pressed="false" title="Obtained">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-          <span class="snav-text">Obtained</span>
-        </span>
-        <span class="snav-count" data-count="Obtained">0</span>
-      </button>
-
-      <button class="snav-btn" data-nav="Snippet" aria-pressed="false" title="Snippets">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-          <span class="snav-text">Snippets</span>
-        </span>
-        <span class="snav-count" data-count="Snippet">0</span>
-      </button>
-
-      <button class="snav-btn" data-nav="Unsurfaced" aria-pressed="false" title="Unsurfaced">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span class="snav-text">Unsurfaced</span>
-        </span>
-        <span class="snav-count" data-count="Unsurfaced">0</span>
-      </button>
-
-      <button class="snav-btn" data-nav="GRAILS" aria-pressed="false" title="My Grails">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span class="snav-text">My Grails</span>
-        </span>
-        <span class="snav-count" data-count="GRAILS">0</span>
-      </button>
-
-      <button class="snav-btn" id="alertsNavBtn" hidden title="Grail Alerts">
-        <span class="snav-left">
-          <svg class="snav-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span class="snav-text">Grail Alerts</span>
-        </span>
-        <span class="alert-badge" id="alertNavCount">0</span>
-      </button>
-    </div>
 
     <div class="nav-divider"></div>
 
-    <!-- Credits Section -->
-    <button class="snav-btn" id="creditsNavBtn" aria-pressed="false" title="Credits">
+    <button class="snav-btn" data-view="credits" aria-pressed="false" title="Credits">
       <span class="snav-left">
         <svg class="snav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span class="snav-text">Credits</span>
@@ -354,1545 +325,108 @@ form input,form select,form textarea,.admin-search{width:100%;background:var(--b
     </button>
   </div>
 
-  <!-- User Profile Card (Only Gear SVG opens Settings) -->
-  <div class="user-box" id="userBox">
-    <button class="auth-cta" id="openAuthBtn">Sign in</button>
+  <!-- User Profile Card -->
+  <div class="user-card">
+    <button class="user-trigger" id="profileBtn" title="Account">
+      <div class="avatar">W</div>
+      <div class="user-meta">
+        <div class="uname">winter</div>
+        <div class="usub">Vault Curator</div>
+      </div>
+    </button>
+    <button class="gear-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
   </div>
 </aside>
 
-<!-- Main Content Shell -->
+<!-- Main Shell -->
 <div class="shell">
-  <header class="bar">
-    <div class="wrap">
-      <button class="toggle-nav" id="toggleSidebarBtn" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="toggle-btn" id="toggleNavBtn" title="Toggle sidebar (Ctrl+B)" aria-label="Toggle sidebar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>
+        </svg>
       </button>
-      <div class="crumb" id="crumb">All songs</div>
-      <div class="search">
-        <input type="search" id="q" placeholder="Search or try era:JW3 cert:Diamond open:yes" aria-label="Search" autocomplete="off">
-        <kbd>Ctrl K</kbd>
-      </div>
-      <button class="btn-ghost" id="mobileAuthBtn">Account</button>
-      <button class="btn-ghost" id="editorTrigger" hidden>Editor Panel</button>
-      <button class="btn-ghost" id="adminTrigger">Admin</button>
-      <button class="btn" id="openAdd" hidden>Add song</button>
+      <span class="crumb" id="crumb">Tracker</span>
     </div>
   </header>
 
-  <!-- Main Vault View -->
-  <main class="wrap" id="vaultMain">
-    <h1 id="heading">All songs</h1>
-    <p class="lead" id="subheading">Complete Juice WRLD catalog with studio locations, engineers, BPM, keys, and official links.</p>
-
-    <!-- Grail Alert Banner -->
-    <div class="alert-banner" id="alertBanner" hidden>
-      <div>
-        <strong>Grail Alert — Your favorited track surfaced!</strong>
-        <span id="alertBannerText"></span>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="btn-ghost" id="viewAlertsBtn">View</button>
-        <button class="btn-ghost" id="dismissAlertsBtn">Dismiss</button>
-      </div>
-    </div>
-
-    <!-- On This Day Section -->
-    <section id="onThisDayBox" hidden>
-      <h2 class="sub" id="onThisDayHeading">On This Day in Juice WRLD History</h2>
-      <div class="recent" id="onThisDayList"></div>
-    </section>
-
-    <!-- Recently Added Section -->
-    <section id="recentBox" hidden>
-      <h2 class="sub">Recently added</h2>
-      <div class="recent" id="recent"></div>
-    </section>
-
-    <!-- Multi-Era Filter Bar -->
-    <div class="filter-bar">
-      <div class="eras" id="eras">
-        <button class="era" data-era="ALL" aria-pressed="true">All eras</button>
-        <button class="era" data-era="GB&amp;GR" aria-pressed="false">GB&amp;GR</button>
-        <button class="era" data-era="WOD" aria-pressed="false">WRLD On Drugs</button>
-        <button class="era" data-era="DRFL" aria-pressed="false">DRFL</button>
-        <button class="era" data-era="JW3" aria-pressed="false">JW3 / Outsiders</button>
-        <button class="era" data-era="LND" aria-pressed="false">Legends Never Die</button>
-        <button class="era" data-era="FD" aria-pressed="false">Fighting Demons</button>
-        <button class="era" data-era="TPNE" aria-pressed="false">TPNE</button>
-      </div>
-    </div>
-
-    <!-- Track Count Summary Bar & Clear All Filters -->
-    <div class="summary-bar">
-      <span id="summaryText">Showing 0 tracks</span>
-      <button class="clear-btn" id="clearFiltersBtn" hidden>Clear all filters</button>
-    </div>
-
-    <div class="table">
-      <div class="row colhead"><span>Title</span><span>Era</span><span class="prod">Producer(s)</span><span class="loc">Recording Location</span><span>Status</span><span>Grail</span></div>
-      <div id="list"></div>
-    </div>
+  <main class="main-wrap" id="viewRoot">
+    <h1 id="viewTitle">Tracker</h1>
+    <p class="lead" id="viewSub">Clean foundation ready — tell me what we're building next inside the Tracker.</p>
   </main>
-
-  <!-- Public Profile / 404 / Credits View -->
-  <main class="wrap" id="publicProfileMain" hidden></main>
 </div>
-
-<!-- Jump to Top Floating Button -->
-<button class="jump-top" id="jumpTopBtn" aria-label="Jump to top">↑ Top</button>
-
-<!-- Track Detail Sheet -->
-<dialog id="trackModal">
-  <div class="sheet">
-    <div class="head">
-      <div style="display:flex;align-items:center;gap:12px;min-width:0">
-        <img id="mCover" class="modal-cover" alt="" hidden>
-        <div style="min-width:0"><h2 id="mTitle"></h2><p class="muted" id="mAlias"></p></div>
-      </div>
-      <button class="x" data-close aria-label="Close">&times;</button>
-    </div>
-    <p class="muted" id="mNotes"></p>
-
-    <div class="stream-links" id="mStreamLinks" hidden></div>
-
-    <dl>
-      <div><dt>Features</dt><dd id="mFeatures"></dd></div>
-      <div><dt>Era</dt><dd id="mEra"></dd></div>
-      <div><dt>Status</dt><dd id="mStatus"></dd></div>
-      <div><dt>Certification</dt><dd id="mCert"></dd></div>
-      <div><dt>Producer(s)</dt><dd id="mProducers"></dd></div>
-      <div><dt>Recording Engineer</dt><dd id="mEngineer"></dd></div>
-      <div><dt>Recording Location</dt><dd id="mLocation"></dd></div>
-      <div><dt>Recording Session</dt><dd id="mSession"></dd></div>
-      <div><dt>Recorded Date</dt><dd id="mRecDate"></dd></div>
-      <div><dt>First Previewed</dt><dd id="mPreviewed"></dd></div>
-      <div><dt>Surfaced Date</dt><dd id="mSurfaced"></dd></div>
-      <div><dt>Takes / Versions</dt><dd id="mTakes"></dd></div>
-      <div><dt>Open Verse</dt><dd id="mOpenVerse"></dd></div>
-      <div><dt>BPM / Key</dt><dd id="mBpmKey"></dd></div>
-      <div><dt>Duration</dt><dd id="mDuration"></dd></div>
-    </dl>
-    <div class="actions-row">
-      <button class="btn-ghost" id="modalGrailBtn" hidden>Mark as Grail</button>
-      <button class="btn-ghost" id="editFromViewBtn" hidden>Edit song</button>
-      <button class="danger" id="deleteBtn" hidden>Delete song</button>
-    </div>
-  </div>
-</dialog>
-
-<!-- Profile Settings Sheet -->
-<dialog id="profileModal">
-  <div class="sheet">
-    <div class="head">
-      <h2>Profile Settings</h2>
-      <button class="x" data-close aria-label="Close">&times;</button>
-    </div>
-
-    <div style="display:flex;gap:8px;margin-bottom:14px">
-      <button type="button" class="btn-ghost" id="viewMyPublicBtn">View Public Profile</button>
-      <button type="button" class="btn-ghost" id="copyProfileUrlBtn">Copy Share Link</button>
-    </div>
-
-    <div class="lvl-box">
-      <div class="lvl-top">
-        <span id="profLvlLabel">Level 1 Collector</span>
-        <span class="muted" id="profXpLabel">0 / 100 XP</span>
-      </div>
-      <div class="prog-track"><div class="prog-fill" id="profLvlBar" style="width:0%"></div></div>
-    </div>
-
-    <form id="profileForm" style="margin-top:12px">
-      <label class="muted" style="font-size:12px">Username</label>
-      <input id="profUser" minlength="2" maxlength="24" pattern="[a-zA-Z0-9_]+" required>
-
-      <label class="muted" style="font-size:12px">Achievement Badges (hover for details · click unlocked to equip)</label>
-      <div class="ach-grid" id="achGrid"></div>
-
-      <div class="two">
-        <div>
-          <label class="muted" style="font-size:12px">Favorite Era</label>
-          <select id="profFavEra">
-            <option value="GB&GR">GB&amp;GR</option>
-            <option value="WOD">WRLD On Drugs</option>
-            <option value="DRFL">DRFL</option>
-            <option value="JW3">JW3 / Outsiders</option>
-            <option value="LND">Legends Never Die</option>
-            <option value="FD">Fighting Demons</option>
-            <option value="TPNE">TPNE</option>
-          </select>
-        </div>
-        <div>
-          <label class="muted" style="font-size:12px">Favorite Song</label>
-          <select id="profFavSong"></select>
-        </div>
-      </div>
-
-      <label class="muted" style="font-size:12px">Bio / Tagline</label>
-      <input id="profBio" maxlength="120" placeholder="e.g. JW3 era collector">
-
-      <label class="check-row">
-        <input type="checkbox" id="profPrivate">
-        <span>Private Grail List (hide my starred Grails on my public profile)</span>
-      </label>
-
-      <label class="muted" style="font-size:12px">Avatar Accent</label>
-      <div class="swatches" id="swatchRow">
-        <button type="button" class="swatch active" data-color="#a78bfa" style="background:#a78bfa"></button>
-        <button type="button" class="swatch" data-color="#3ddc97" style="background:#3ddc97"></button>
-        <button type="button" class="swatch" data-color="#5aa9ff" style="background:#5aa9ff"></button>
-        <button type="button" class="swatch" data-color="#f5b942" style="background:#f5b942"></button>
-        <button type="button" class="swatch" data-color="#f472b6" style="background:#f472b6"></button>
-      </div>
-
-      <label class="muted" style="font-size:12px;margin-top:4px">New Password (leave blank to keep current)</label>
-      <input id="profPass" type="password" minlength="4" placeholder="New password">
-
-      <div class="actions-row" style="margin-top:12px;justify-content:space-between">
-        <button class="btn" type="submit">Save Profile</button>
-        <button type="button" class="danger" id="logoutBtn">Sign out</button>
-      </div>
-    </form>
-  </div>
-</dialog>
-
-<!-- Grail Alerts History Sheet -->
-<dialog id="alertsModal">
-  <div class="sheet">
-    <div class="head">
-      <h2>Grail Alerts</h2>
-      <button class="x" data-close aria-label="Close">&times;</button>
-    </div>
-    <p class="muted" style="margin-bottom:14px">Unsurfaced songs on your Grail list that recently surfaced:</p>
-    <div class="admin-list" id="alertsList"></div>
-    <div style="margin-top:16px">
-      <button class="btn-ghost" id="clearAlertsModalBtn">Clear all alerts</button>
-    </div>
-  </div>
-</dialog>
-
-<!-- User Sign Up / Login Sheet -->
-<dialog id="authModal">
-  <div class="sheet">
-    <div class="head">
-      <h2 id="authTitle">Sign in</h2>
-      <button class="x" data-close aria-label="Close">&times;</button>
-    </div>
-    <p class="muted" style="margin-bottom:16px">Sign in to level up your collector profile, unlock badges, follow other members, and vote on Grails.</p>
-    <div class="auth-tabs" id="authTabs">
-      <button class="atab" data-authtab="login" aria-pressed="true">Sign in</button>
-      <button class="atab" data-authtab="signup" aria-pressed="false">Create account</button>
-    </div>
-    <form id="authForm">
-      <input id="authUser" placeholder="Username (letters, numbers, _)" minlength="2" maxlength="24" autocomplete="username" required>
-      <input id="authPass" type="password" placeholder="Password" minlength="4" autocomplete="current-password" required>
-      <button class="btn" type="submit" id="authSubmitBtn">Sign in</button>
-    </form>
-  </div>
-</dialog>
-
-<!-- Add / Edit Song Sheet -->
-<dialog id="addModal">
-  <div class="sheet">
-    <div class="head">
-      <h2 id="formModalTitle">Add a song</h2>
-      <button class="x" data-close aria-label="Close">&times;</button>
-    </div>
-    <form id="addForm">
-      <input type="hidden" name="id" id="editId">
-      <input name="title" id="fTitle" placeholder="Song title" required>
-      <div class="dup-warn" id="dupWarnAdd" hidden></div>
-      <div class="two">
-        <input name="alias" id="fAlias" placeholder="Alt title (optional)">
-        <input name="features" id="fFeatures" placeholder="Features (e.g. Solo, Future)">
-      </div>
-      <div class="two">
-        <select name="era" id="fEra" aria-label="Era">
-          <option>GB&amp;GR</option><option>WOD</option><option>DRFL</option><option selected>JW3</option><option>LND</option><option>FD</option><option>TPNE</option>
-        </select>
-        <select name="status" id="fStatus" aria-label="Status">
-          <option>Snippet</option><option>Unsurfaced</option><option>Obtained</option><option>Released</option>
-        </select>
-      </div>
-      <div class="two">
-        <input name="producers" id="fProducers" placeholder="Producer(s)">
-        <input name="engineer" id="fEngineer" placeholder="Recording engineer">
-      </div>
-      <div class="two">
-        <input name="location" id="fLocation" placeholder="Recording location">
-        <input name="session" id="fSession" placeholder="Recording session">
-      </div>
-      <div class="three">
-        <input name="recordedDate" id="fRecDate" placeholder="Recorded (Aug 2019)">
-        <input name="firstPreviewed" id="fPreviewed" placeholder="Previewed (Aug 24, 2019)">
-        <input name="surfacedDate" id="fSurfaced" placeholder="Surfaced date">
-      </div>
-      <div class="three">
-        <input name="takesCount" id="fTakes" placeholder="Takes (e.g. 2 versions)">
-        <select name="certification" id="fCert" aria-label="Certification">
-          <option value="None">No Certification</option>
-          <option value="Gold">Gold</option>
-          <option value="Platinum">Platinum</option>
-          <option value="Multi-Platinum">Multi-Platinum</option>
-          <option value="Diamond">Diamond</option>
-        </select>
-        <input name="year" id="fYear" type="number" value="2019" min="2015" max="2026" aria-label="Year">
-      </div>
-      <div class="three">
-        <input name="bpm" id="fBpm" type="number" min="40" max="260" placeholder="BPM (e.g. 138)">
-        <input name="musicalKey" id="fKey" placeholder="Key (e.g. F# Minor)">
-        <input name="duration" id="fDuration" placeholder="Length (e.g. 3:24)">
-      </div>
-      <input name="coverArt" id="fCoverArt" placeholder="Cover art image URL (https://...)">
-      <div class="two">
-        <input name="spotifyUrl" id="fSpotify" placeholder="Official Spotify URL">
-        <input name="appleMusicUrl" id="fApple" placeholder="Official Apple Music URL">
-      </div>
-      <div class="two">
-        <input name="youtubeUrl" id="fYoutube" placeholder="Official YouTube URL">
-        <input name="instrumentalUrl" id="fInstrumental" placeholder="Official Instrumental URL">
-      </div>
-      <label class="check-row">
-        <input type="checkbox" name="openVerse" id="fOpenVerse">
-        <span>Open Verse Indicator (track has an unused open verse)</span>
-      </label>
-      <textarea name="notes" id="fNotes" rows="3" placeholder="Session notes, sample details"></textarea>
-      <button class="btn" type="submit" id="formSubmitBtn">Save song</button>
-    </form>
-  </div>
-</dialog>
-
-<!-- Admin Login Sheet -->
-<dialog id="loginModal">
-  <div class="sheet">
-    <div class="head">
-      <h2>Admin access</h2>
-      <button class="x" data-close aria-label="Close">&times;</button>
-    </div>
-    <p class="muted" style="margin-bottom:16px">Enter your Render <code>ADMIN_PIN</code> to unlock vault management.</p>
-    <form id="loginForm">
-      <input type="password" id="pinInput" placeholder="Enter PIN" autocomplete="current-password" required>
-      <button class="btn" type="submit">Unlock Admin Panel</button>
-    </form>
-  </div>
-</dialog>
-
-<!-- Admin / Editor Dashboard Drawer -->
-<dialog id="adminModal" class="wide">
-  <div class="sheet">
-    <div class="head">
-      <div>
-        <h2 id="panelModalHeading">Vault Admin</h2>
-        <p class="muted" id="panelModalSub" style="font-size:12px">Manage tracks, grant Editor/Archivist roles, and trigger Grail alerts</p>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="danger" id="lockAdminBtn" style="padding:5px 12px;font-size:12px">Lock</button>
-        <button class="x" data-close aria-label="Close">&times;</button>
-      </div>
-    </div>
-
-    <div class="admin-grid">
-      <div class="mini-stat"><span>All Songs</span><strong id="admTotal">0</strong></div>
-      <div class="mini-stat"><span>Unsurfaced / Snippets</span><strong id="admUnsurfaced">0</strong></div>
-      <div class="mini-stat"><span>Discography</span><strong id="admReleased">0</strong></div>
-    </div>
-
-    <div class="admin-tabs" id="adminTabs">
-      <button class="atab" data-atab="manage" aria-pressed="true">Manage Songs</button>
-      <button class="atab" data-atab="quickadd" aria-pressed="false">+ Quick Add</button>
-      <button class="atab" data-atab="staff" id="staffTabBtn" aria-pressed="false">Staff &amp; Editors</button>
-    </div>
-
-    <div id="adminPaneManage">
-      <input type="search" class="admin-search" id="adminSearch" placeholder="Filter songs to edit...">
-      <div class="admin-list" id="adminList"></div>
-    </div>
-
-    <div id="adminPaneAdd" hidden>
-      <form id="adminQuickForm">
-        <input name="title" id="qTitleInput" placeholder="Song title" required>
-        <div class="dup-warn" id="dupWarnQuick" hidden></div>
-        <div class="two">
-          <input name="alias" placeholder="Alt title (optional)">
-          <input name="features" placeholder="Features (e.g. Solo)">
-        </div>
-        <div class="two">
-          <select name="era">
-            <option>GB&amp;GR</option><option>WOD</option><option>DRFL</option><option selected>JW3</option><option>LND</option><option>FD</option><option>TPNE</option>
-          </select>
-          <select name="status">
-            <option>Snippet</option><option>Unsurfaced</option><option>Obtained</option><option>Released</option>
-          </select>
-        </div>
-        <div class="two">
-          <input name="producers" placeholder="Producer(s)">
-          <input name="engineer" placeholder="Recording engineer">
-        </div>
-        <div class="two">
-          <input name="location" placeholder="Recording location">
-          <input name="session" placeholder="Recording session">
-        </div>
-        <div class="three">
-          <input name="recordedDate" placeholder="Recorded date">
-          <input name="firstPreviewed" placeholder="First previewed">
-          <input name="surfacedDate" placeholder="Surfaced date">
-        </div>
-        <div class="three">
-          <input name="bpm" type="number" min="40" max="260" placeholder="BPM">
-          <input name="musicalKey" placeholder="Key">
-          <input name="duration" placeholder="Length">
-        </div>
-        <textarea name="notes" rows="2" placeholder="Session notes"></textarea>
-        <button class="btn" type="submit">Add to Vault</button>
-      </form>
-    </div>
-
-    <div id="adminPaneStaff" hidden>
-      <p class="muted" style="font-size:12px;margin-bottom:8px">1. Grant or revoke <strong>Editor</strong> access (lets trusted users see &amp; use the Editor Panel to add/edit tracks):</p>
-      <form id="editorRoleForm" class="two" style="margin-bottom:18px">
-        <input id="editorUsernameInput" placeholder="Enter exact username" required>
-        <button class="btn" type="submit">Toggle Editor Access</button>
-      </form>
-
-      <p class="muted" style="font-size:12px;margin-bottom:8px">2. Grant or revoke the <strong>Verified Archivist ✓</strong> badge:</p>
-      <form id="verifyUserForm" class="two">
-        <input id="verifyUsernameInput" placeholder="Enter exact username" required>
-        <button class="btn-ghost" type="submit">Toggle Verified Checkmark</button>
-      </form>
-    </div>
-  </div>
-</dialog>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const shown = new Map(), allCache = new Map();
-  let nav = "ALL";
-  let selectedEras = new Set();
-  let selected = null, controller, timer;
-  let authMode = "login";
-  let selectedAccent = "#a78bfa";
-  let selectedBadge = "Newcomer";
-  let badgeRarity = {};
-  let currentUser = null;
-  let isAdmin = Boolean(sessionStorage.getItem("admin_pin"));
+  const isMobile = () => window.matchMedia("(max-width: 860px)").matches;
 
-  const ACHIEVEMENTS = [
-    { id: "Newcomer", desc: "Joined winter's vault", target: 1 },
-    { id: "Supporter", desc: "Early vault supporter badge", target: 1 },
-    { id: "First Grail", desc: "Starred 1+ unsurfaced track", target: 1 },
-    { id: "Grail Hunter", desc: "Starred 5+ unsurfaced tracks", target: 5 },
-    { id: "Vault Archivist", desc: "Starred 15+ unsurfaced tracks", target: 15 },
-    { id: "JW3 Collector", desc: "Starred 3+ JW3 era grails", target: 3 },
-    { id: "GB&GR Loyalist", desc: "Starred 3+ GB&GR era grails", target: 3 },
-    { id: "Social Butterfly", desc: "Follow 3+ collectors or gain 3+ followers", target: 3 },
-    { id: "Historian", desc: "Verified vault contributor / archivist", target: 1 },
-    { id: "Grail Witness", desc: "Witnessed a starred Grail surface", target: 1 },
-  ];
-
-  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const isUnsurfaced = (t) => t.status === "Snippet" || t.status === "Unsurfaced";
-  const isUserGrail = (t) => Boolean(currentUser && currentUser.grails.includes(t._id) && isUnsurfaced(t));
-  const canEdit = () => isAdmin || Boolean(currentUser && currentUser.isEditor);
-
-  const SVG_EMPTY = `<svg viewBox="0 0 64 64"><circle cx="28" cy="28" r="18"/><path d="M41 41l13 13"/><path d="M22 28h12" stroke-linecap="round"/></svg>`;
-  const SVG_404 = `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="6"/><path d="M22 28l6 6m0-6l-6 6M38 28l6 6m0-6l-6 6M24 42h16" stroke-linecap="round"/></svg>`;
-  const SVG_GEAR = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
-
-  if (localStorage.getItem("nav_collapsed") === "1") {
+  // Restore desktop collapsed preference without layout flash
+  if (!isMobile() && localStorage.getItem("nav_collapsed") === "1") {
     document.body.classList.add("nav-collapsed");
   }
 
-  function renderSkeletons() {
-    $("list").innerHTML = Array.from({ length: 6 })
-      .map(() => `<div class="skel-row"><div class="skel" style="width:70%"></div><div class="skel" style="width:60%"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:75%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:36px"></div></div>`)
-      .join("");
-  }
-
-  function syncRoleUI() {
-    isAdmin = Boolean(sessionStorage.getItem("admin_pin"));
-    const isEditor = Boolean(currentUser && currentUser.isEditor);
-    const allowed = isAdmin || isEditor;
-
-    $("openAdd").hidden = !allowed;
-    $("editFromViewBtn").hidden = !allowed;
-    $("deleteBtn").hidden = !isAdmin;
-
-    // Show Editor Panel button only to users granted Editor (when not already unlocked as full Admin)
-    $("editorTrigger").hidden = !(isEditor && !isAdmin);
-    $("editorTrigger").classList.toggle("unlocked", isEditor);
-
-    const trigger = $("adminTrigger");
-    trigger.textContent = isAdmin ? "Admin Panel" : "Admin";
-    trigger.classList.toggle("unlocked", isAdmin);
-
-    // Adjust Dashboard Drawer based on Admin vs Editor
-    $("panelModalHeading").textContent = isAdmin ? "Vault Admin" : "Editor Panel";
-    $("panelModalSub").textContent = isAdmin
-      ? "Manage tracks, grant Editor/Archivist roles, and trigger Grail alerts"
-      : "Add and update track metadata across winter's vault";
-    $("lockAdminBtn").hidden = !isAdmin;
-    $("staffTabBtn").hidden = !isAdmin;
-    if (!isAdmin) $("adminPaneStaff").hidden = true;
-  }
-
-  function syncUserUI() {
-    const box = $("userBox");
-    if (currentUser) {
-      const accent = currentUser.accent || "#a78bfa";
-      const lvl = currentUser.levelInfo?.level || 1;
-      const vMark = currentUser.isVerified ? `<span class="v-check" title="Verified Archivist">✓</span>` : "";
-      box.innerHTML = `
-        <button class="user-profile-link" id="sidenavPublicBtn" title="View Public Profile">
-          <div class="avatar" style="background:${esc(accent)}">${esc(currentUser.username[0].toUpperCase())}</div>
-          <div class="user-text">
-            <div class="uname">${esc(currentUser.username)}${vMark}</div>
-            <div class="usub">Lvl ${lvl} · ${esc(currentUser.badge || "Newcomer")}</div>
-          </div>
-        </button>
-        <button class="settings-gear-btn" id="openProfileBtn" title="Profile Settings" aria-label="Profile Settings">
-          ${SVG_GEAR}
-        </button>`;
-      $("mobileAuthBtn").textContent = currentUser.username;
-
-      const alerts = currentUser.alerts || [];
-      $("alertsNavBtn").hidden = alerts.length === 0;
-      $("alertNavCount").textContent = alerts.length;
-      $("alertBanner").hidden = alerts.length === 0;
-      if (alerts.length > 0) {
-        $("alertBannerText").textContent = alerts.map((a) => `${a.title} (${a.newStatus})`).join(", ");
-      }
+  function toggleNav() {
+    if (isMobile()) {
+      document.body.classList.toggle("mobile-open");
     } else {
-      box.innerHTML = `<button class="auth-cta" id="openAuthBtn">Sign in</button>`;
-      $("mobileAuthBtn").textContent = "Account";
-      $("alertsNavBtn").hidden = true;
-      $("alertBanner").hidden = true;
-    }
-    syncRoleUI();
-  }
-
-  function writeHeaders(extra = {}) {
-    return {
-      ...extra,
-      "x-admin-pin": sessionStorage.getItem("admin_pin") || "",
-      "x-session-token": localStorage.getItem("vault_token") || "",
-    };
-  }
-
-  function authHeaders(extra = {}) {
-    return { ...extra, "x-session-token": localStorage.getItem("vault_token") || "" };
-  }
-
-  async function initSession() {
-    const token = localStorage.getItem("vault_token");
-    try {
-      const [meRes, rarityRes] = await Promise.all([
-        token ? fetch("/api/auth/me", { headers: authHeaders() }) : Promise.resolve(null),
-        fetch("/api/stats/badges"),
-      ]);
-      if (rarityRes?.ok) {
-        const rData = await rarityRes.json();
-        badgeRarity = rData.rarity || {};
-      }
-      if (meRes) {
-        const data = await meRes.json();
-        if (data.user) currentUser = data.user;
-        else localStorage.removeItem("vault_token");
-      }
-    } catch {}
-    syncUserUI();
-  }
-
-  function checkDuplicateTitle(value, warningEl, ignoreId = "") {
-    const clean = value.trim().toLowerCase();
-    if (clean.length < 2) {
-      warningEl.hidden = true;
-      return;
-    }
-    const matches = Array.from(allCache.values()).filter(
-      (t) =>
-        t._id !== ignoreId &&
-        (t.title.toLowerCase() === clean ||
-          t.title.toLowerCase().includes(clean) ||
-          (t.alias && t.alias !== "N/A" && t.alias.toLowerCase().includes(clean)))
-    );
-
-    if (matches.length) {
-      const list = matches.slice(0, 3).map((m) => `"${m.title}" (${m.era} · ${m.status})`).join(", ");
-      warningEl.textContent = `Possible duplicate found in vault: ${list}`;
-      warningEl.hidden = false;
-    } else {
-      warningEl.hidden = true;
+      const collapsed = document.body.classList.toggle("nav-collapsed");
+      localStorage.setItem("nav_collapsed", collapsed ? "1" : "0");
     }
   }
 
-  function getRequestedProfileUser() {
-    const url = new URL(window.location.href);
-    const paramUser = url.searchParams.get("u");
-    if (paramUser) return paramUser;
-    const pathMatch = url.pathname.match(/^\/u\/([^/]+)/);
-    return pathMatch ? decodeURIComponent(pathMatch[1]) : null;
-  }
-
-  function openCreditsView() {
-    if (window.location.pathname !== "/") {
-      history.pushState({}, "", "/");
-    }
-    $("vaultMain").hidden = true;
-    const pubMain = $("publicProfileMain");
-    pubMain.hidden = false;
-    $("crumb").textContent = "Credits";
-    $("creditsNavBtn").setAttribute("aria-pressed", "true");
-    $("tabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
-
-    pubMain.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-        <div>
-          <h1>Credits</h1>
-          <p class="lead" style="margin-bottom:0">The people, archivists, and editors behind winter's vault.</p>
-        </div>
-        <button class="btn-ghost" id="backToVaultBtn">Back to Tracker</button>
-      </div>
-
-      <div class="credits-grid">
-        <div class="credit-card">
-          <span class="credit-role">Founder · Lead Developer · Curator</span>
-          <div class="credit-name">
-            <span>winter</span>
-            <span class="v-check" title="Verified Archivist">✓</span>
-          </div>
-          <p class="credit-desc">Created, designed, and maintains winter's vault, the Juice WRLD metadata archive, and community Grail leaderboard.</p>
-          <div style="margin-top:6px">
-            <button class="btn-ghost" id="viewWinterCreditBtn" style="font-size:12px;padding:5px 12px">View @winter's Profile</button>
-          </div>
-        </div>
-
-        <div class="credit-card">
-          <span class="credit-role">Vault Editors &amp; Archivists</span>
-          <div class="credit-name">Community Contributors</div>
-          <p class="credit-desc">Trusted editors and archivists who verify recording locations, studio sessions, engineers, BPMs, musical keys, and snippet dates.</p>
-        </div>
-
-        <div class="credit-card">
-          <span class="credit-role">Legacy &amp; Music</span>
-          <div class="credit-name">Jarad "Juice WRLD" Higgins (999)</div>
-          <p class="credit-desc">Dedicated to preserving the studio history, sessions, and catalog of Juice WRLD. Long Live 999.</p>
-        </div>
-
-        <div class="credit-card">
-          <span class="credit-role">Collectors &amp; Community</span>
-          <div class="credit-name">Vault Members</div>
-          <p class="credit-desc">Every collector voting on Grails, tracking snippets, and keeping the archive alive.</p>
-        </div>
-      </div>`;
-  }
-
-  async function openPublicProfile(username, pushUrl = true) {
-    if (pushUrl) {
-      history.pushState({ profile: username }, "", `/u/${encodeURIComponent(username)}`);
-    }
-    $("creditsNavBtn").setAttribute("aria-pressed", "false");
-    $("vaultMain").hidden = true;
-    const pubMain = $("publicProfileMain");
-    pubMain.hidden = false;
-    $("crumb").textContent = `@${username}`;
-    pubMain.innerHTML = `<div class="empty-state" style="border:0;margin-top:40px">Loading profile...</div>`;
-
-    try {
-      const res = await fetch(`/api/users/public/${encodeURIComponent(username)}`, { headers: authHeaders() });
-      if (!res.ok) {
-        pubMain.innerHTML = `
-          <div class="empty-state" style="border:0;margin-top:48px">
-            ${SVG_404}
-            <strong>404 — Collector Not Found</strong>
-            <span>No profile exists for "@${esc(username)}".</span>
-            <button class="btn" id="backToVaultBtn" style="margin-top:8px">Back to All Songs</button>
-          </div>`;
-        return;
-      }
-
-      const { profile } = await res.json();
-      profile.grails.forEach((t) => shown.set(t._id, t));
-      const unlockedList = profile.unlockedBadges || [profile.badge];
-      const vBadge = profile.isVerified
-        ? `<span class="v-check" data-tip="Verified Vault Archivist">✓</span>`
-        : "";
-      const edBadge = profile.isEditor
-        ? `<span class="ed-pill">Editor</span>`
-        : "";
-
-      const followBtnHtml = !profile.isSelf
-        ? `<button class="${profile.isFollowing ? "btn-ghost" : "btn"}" id="followToggleBtn" data-user="${esc(profile.username)}">${profile.isFollowing ? "Following ✓" : "+ Follow"}</button>`
-        : "";
-
-      pubMain.innerHTML = `
-        <div class="pub-card">
-          <div class="pub-left">
-            <div class="pub-avatar" style="background:${esc(profile.accent)}">${esc(profile.username[0].toUpperCase())}</div>
-            <div>
-              <h2 style="font-size:22px;display:flex;align-items:center;flex-wrap:wrap;gap:4px">
-                ${esc(profile.username)} ${vBadge} ${edBadge}
-                <span class="lvl-pill">Level ${profile.levelInfo?.level || 1}</span>
-                <span class="user-badge">★ ${esc(profile.badge)}</span>
-              </h2>
-              <p class="muted" style="margin-top:3px">${esc(profile.bio || "Juice WRLD archive member")}</p>
-              <div class="pub-badges-row">
-                ${unlockedList.map((b) => {
-                  const def = ACHIEVEMENTS.find((a) => a.id === b);
-                  const pct = badgeRarity[b] || 100;
-                  const tip = `${def ? def.desc : b} · ${pct}% of users have this`;
-                  return `<span class="mini-pill" data-tip="${esc(tip)}">${esc(b)} (${pct}%)</span>`;
-                }).join("")}
-              </div>
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${followBtnHtml}
-            <button class="btn-ghost" id="copyPublicDirectBtn" data-user="${esc(profile.username)}">Copy Link</button>
-            <button class="btn-ghost" id="backToVaultBtn">Back to Vault</button>
-          </div>
-        </div>
-
-        <div class="pub-stats-grid">
-          <div class="pub-stat"><span>Joined</span><strong>${esc(profile.joined)}</strong></div>
-          <div class="pub-stat"><span>Followers / Following</span><strong>${profile.followersCount} / ${profile.followingCount}</strong></div>
-          <div class="pub-stat"><span>Favorite Era</span><strong>${esc(profile.favoriteEra)}</strong></div>
-          <div class="pub-stat"><span>Favorite Song</span><strong>${profile.favoriteSong ? esc(profile.favoriteSong.title) : "—"}</strong></div>
-          <div class="pub-stat"><span>Active Grails</span><strong>${profile.grailCount}</strong></div>
-        </div>
-
-        <h2 class="sub" style="margin-top:28px">${esc(profile.username)}'s Grails (${profile.isPrivate && !profile.isSelf ? "Private" : profile.grails.length})</h2>
-        <div class="table">
-          <div class="row colhead"><span>Title</span><span>Era</span><span class="prod">Producer(s)</span><span class="loc">Recording Location</span><span>Status</span><span></span></div>
-          ${profile.isPrivate && !profile.isSelf
-            ? `<div class="empty-state">${SVG_EMPTY}<strong>Private Grail List</strong><span>${esc(profile.username)} has set their Grail list to private.</span></div>`
-            : profile.grails.length
-              ? profile.grails.map((t) => `
-                <div class="row row-hover">
-                  <button class="row-link" data-id="${esc(t._id)}">${esc(t.title)}<span class="tag-pill grail-tag">Grail</span></button>
-                  <span class="muted">${esc(t.era)}</span>
-                  <span class="prod muted">${esc(t.producers)}</span>
-                  <span class="loc muted">${esc(t.location || t.session || "—")}</span>
-                  <span class="st st-${esc(t.status)}">${esc(t.status)}</span>
-                  <span></span>
-                </div>`).join("")
-              : `<div class="empty-state">${SVG_EMPTY}<strong>No active Grails</strong><span>This user hasn't starred any unsurfaced tracks yet.</span></div>`}
-        </div>`;
-    } catch {
-      pubMain.innerHTML = `<div class="empty-state" style="border:0">Failed to load profile.</div>`;
-    }
-  }
-
-  function showVaultMain(pushUrl = true) {
-    if (pushUrl && window.location.pathname !== "/") {
-      history.pushState({}, "", "/");
-    }
-    $("creditsNavBtn").setAttribute("aria-pressed", "false");
-    $("publicProfileMain").hidden = true;
-    $("vaultMain").hidden = false;
-  }
-
-  async function getTracks(params, signal) {
-    const res = await fetch(`/api/tracks?${new URLSearchParams(params)}`, { signal });
-    if (!res.ok) throw new Error(`Request failed (${res.status})`);
-    return res.json();
-  }
-
-  function updateSummaryBar(visibleCount) {
-    const total = allCache.size;
-    const hasFilters = nav !== "ALL" || selectedEras.size > 0 || $("q").value.trim().length > 0;
-    const eraText = selectedEras.size ? ` · Eras: ${Array.from(selectedEras).join(", ")}` : "";
-    $("summaryText").textContent = `Showing ${visibleCount} of ${total} tracks${eraText}`;
-    $("clearFiltersBtn").hidden = !hasFilters;
-  }
-
-  async function loadList() {
-    controller?.abort();
-    controller = new AbortController();
-    renderSkeletons();
-    try {
-      const statusParam = (nav === "GRAILS" || nav === "LEADERBOARD") ? "ALL" : nav;
-      const erasParam = selectedEras.size ? Array.from(selectedEras).join(",") : "ALL";
-      let tracks = await getTracks({
-        q: $("q").value.trim(),
-        eras: erasParam,
-        status: statusParam,
-      }, controller.signal);
-
-      if (nav === "GRAILS") {
-        tracks = tracks.filter(isUserGrail);
-      } else if (nav === "LEADERBOARD") {
-        tracks = tracks
-          .filter(isUnsurfaced)
-          .sort((a, b) => (b.grailCount || 0) - (a.grailCount || 0) || a.title.localeCompare(b.title));
-      }
-
-      shown.clear();
-      tracks.forEach((t) => shown.set(t._id, t));
-      updateSummaryBar(tracks.length);
-
-      if (!tracks.length) {
-        const title = nav === "GRAILS" && !currentUser ? "Sign in to track Grails" : "No songs found";
-        const sub = nav === "GRAILS" && !currentUser
-          ? "Create an account to star unsurfaced songs and unlock achievement badges."
-          : "Try clearing your search syntax or multi-era filters.";
-        $("list").innerHTML = `<div class="empty-state">${SVG_EMPTY}<strong>${title}</strong><span>${sub}</span></div>`;
-        return;
-      }
-
-      $("list").innerHTML = tracks.map((t, idx) => {
-        const unsurfaced = isUnsurfaced(t);
-        const faved = isUserGrail(t);
-        const rankBadge = nav === "LEADERBOARD"
-          ? `<span class="rank-num ${idx < 3 ? "rank-top" : ""}">#${idx + 1}</span>`
-          : "";
-        const coverHtml = t.coverArt
-          ? `<img class="cover-thumb" src="${esc(t.coverArt)}" alt="" loading="lazy">`
-          : "";
-        const openTag = t.openVerse ? `<span class="tag-pill open-tag">Open Verse</span>` : "";
-        const certTag = t.certification && t.certification !== "None"
-          ? `<span class="tag-pill cert-tag">${esc(t.certification)}</span>`
-          : "";
-
-        return `
-          <div class="row row-hover">
-            <div class="title-cell">
-              ${coverHtml}
-              <button class="row-link" data-id="${esc(t._id)}">
-                ${rankBadge}${esc(t.title)}${faved ? '<span class="tag-pill grail-tag">Grail</span>' : ""}${openTag}${certTag}
-              </button>
-            </div>
-            <span class="muted">${esc(t.era)}</span>
-            <span class="prod muted">${esc(t.producers)}</span>
-            <span class="loc muted">${esc(t.location || t.session || "—")}</span>
-            <span class="st st-${esc(t.status)}">${esc(t.status)}</span>
-            <span>
-              ${unsurfaced
-                ? `<button class="star-btn ${faved ? "active" : ""}" data-grail="${esc(t._id)}" title="${faved ? "Remove Grail" : "Vote Grail"}">${faved ? "★" : "☆"} ${t.grailCount || 0}</button>`
-                : `<span class="muted" style="font-size:11px">—</span>`}
-            </span>
-          </div>`;
-      }).join("");
-    } catch (err) {
-      if (err.name === "AbortError") return;
-      console.error(err);
-      $("list").innerHTML = `<div class="empty-state">${SVG_404}<strong>Connection interrupted</strong><span>Could not load tracks from the server.</span></div>`;
-    }
-  }
-
-  function renderOnThisDay(all) {
-    const now = new Date();
-    const monthShort = now.toLocaleDateString("en-US", { month: "short" });
-    const dayNum = String(now.getDate());
-    const todayRx = new RegExp(`\\b${monthShort}\\s+0?${dayNum}\\b`, "i");
-
-    const matches = all.filter(
-      (t) =>
-        todayRx.test(t.recordedDate || "") ||
-        todayRx.test(t.firstPreviewed || "") ||
-        todayRx.test(t.surfacedDate || "") ||
-        todayRx.test(t.dateAdded || "")
-    ).slice(0, 4);
-
-    $("onThisDayBox").hidden = !matches.length;
-    if (matches.length) {
-      $("onThisDayHeading").textContent = `On This Day (${monthShort} ${dayNum})`;
-      $("onThisDayList").innerHTML = matches.map((t) => `
-        <button class="card" data-id="${esc(t._id)}">
-          <small class="st st-${esc(t.status)}">${esc(t.status)} · ${esc(t.era)}</small>
-          <strong>${esc(t.title)}</strong>
-          <small>${esc(t.recordedDate || t.firstPreviewed || t.surfacedDate || t.dateAdded)}</small>
-        </button>`).join("");
-    }
-  }
-
-  async function loadOverview() {
-    try {
-      const all = await getTracks({ q: "", eras: "ALL", status: "ALL" });
-      allCache.clear();
-      all.forEach((t) => allCache.set(t._id, t));
-
-      document.querySelectorAll("[data-count]").forEach((badge) => {
-        const key = badge.dataset.count;
-        if (key === "LEADERBOARD") {
-          badge.textContent = all.filter(isUnsurfaced).length;
-        } else {
-          badge.textContent = all.filter((t) =>
-            key === "ALL" || (key === "GRAILS" ? isUserGrail(t) : t.status === key)
-          ).length;
-        }
-      });
-
-      syncUserUI();
-      updateSummaryBar(shown.size);
-      renderOnThisDay(all);
-
-      $("admTotal").textContent = all.length;
-      $("admUnsurfaced").textContent = all.filter(isUnsurfaced).length;
-      $("admReleased").textContent = all.filter((t) => t.status === "Released").length;
-      renderAdminList();
-
-      const latest = all.slice(0, 4);
-      $("recentBox").hidden = !latest.length;
-      $("recent").innerHTML = latest.map((t) => `
-        <button class="card" data-id="${esc(t._id)}">
-          <small class="st st-${esc(t.status)}">${esc(t.status)}</small>
-          <strong>${esc(t.title)}</strong>
-          <small>${esc(t.era)} · ${esc(t.location || t.session || t.year)}</small>
-        </button>`).join("");
-    } catch (err) { console.error(err); }
-  }
-
-  function renderAdminList() {
-    const q = $("adminSearch").value.trim().toLowerCase();
-    const items = Array.from(allCache.values()).filter((t) =>
-      !q ||
-      t.title.toLowerCase().includes(q) ||
-      t.era.toLowerCase().includes(q) ||
-      (t.producers || "").toLowerCase().includes(q) ||
-      (t.location || "").toLowerCase().includes(q)
-    );
-
-    $("adminList").innerHTML = items.map((t) => `
-      <div class="admin-item" data-aid="${esc(t._id)}">
-        <div class="admin-item-info">
-          <div class="admin-item-title">${esc(t.title)}</div>
-          <div class="admin-item-sub">${esc(t.era)} · ${esc(t.status)} · ${esc(t.location || t.producers || "Unknown")}</div>
-        </div>
-        <div class="admin-item-btns">
-          <button class="icon-pill" data-action="edit">Edit</button>
-          ${isAdmin ? `<button class="icon-pill del" data-action="delete">Delete</button>` : ""}
-        </div>
-      </div>`).join("") || `<div class="empty-state">${SVG_EMPTY}<strong>No matching songs</strong></div>`;
-  }
-
-  const reload = () => { loadList(); loadOverview(); };
-
-  async function toggleGrail(trackId) {
-    if (!currentUser) {
-      $("authModal").showModal();
-      return;
-    }
-    try {
-      const res = await fetch(`/api/users/grails/${trackId}`, {
-        method: "POST",
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error || "Could not update grail.");
-      currentUser = data.user;
-      reload();
-      if ($("trackModal").open && selected === trackId) openTrack(trackId);
-    } catch {
-      alert("Couldn't reach the server.");
-    }
-  }
-
-  function openTrack(id) {
-    const t = shown.get(id) || allCache.get(id);
-    if (!t) return;
-    selected = t._id;
-
-    const coverEl = $("mCover");
-    if (t.coverArt) {
-      coverEl.src = t.coverArt;
-      coverEl.hidden = false;
-    } else {
-      coverEl.hidden = true;
-    }
-
-    $("mTitle").textContent = t.title;
-    $("mAlias").textContent = t.alias && t.alias !== "N/A" ? `Alt title: ${t.alias}` : "";
-    $("mNotes").textContent = t.notes || "No session notes added.";
-
-    const links = [];
-    if (t.spotifyUrl) links.push(`<a class="stream-btn" href="${esc(t.spotifyUrl)}" target="_blank" rel="noopener">Spotify ↗</a>`);
-    if (t.appleMusicUrl) links.push(`<a class="stream-btn" href="${esc(t.appleMusicUrl)}" target="_blank" rel="noopener">Apple Music ↗</a>`);
-    if (t.youtubeUrl) links.push(`<a class="stream-btn" href="${esc(t.youtubeUrl)}" target="_blank" rel="noopener">YouTube ↗</a>`);
-    if (t.instrumentalUrl) links.push(`<a class="stream-btn" href="${esc(t.instrumentalUrl)}" target="_blank" rel="noopener">Official Instrumental ↗</a>`);
-    const linksBox = $("mStreamLinks");
-    linksBox.innerHTML = links.join("");
-    linksBox.hidden = links.length === 0;
-
-    $("mFeatures").textContent = t.features || "Solo";
-    $("mEra").textContent = t.era;
-    $("mStatus").textContent = t.status;
-    $("mCert").textContent = t.certification && t.certification !== "None" ? t.certification : "—";
-    $("mProducers").textContent = t.producers || "—";
-    $("mEngineer").textContent = t.engineer || "—";
-    $("mLocation").textContent = t.location || "—";
-    $("mSession").textContent = t.session || "—";
-    $("mRecDate").textContent = t.recordedDate || t.year || "—";
-    $("mPreviewed").textContent = t.firstPreviewed || "—";
-    $("mSurfaced").textContent = t.surfacedDate || "—";
-    $("mTakes").textContent = t.takesCount || "—";
-    $("mOpenVerse").textContent = t.openVerse ? "Yes (Open Verse)" : "No";
-
-    const bpmKeyParts = [];
-    if (t.bpm) bpmKeyParts.push(`${t.bpm} BPM`);
-    if (t.musicalKey) bpmKeyParts.push(t.musicalKey);
-    $("mBpmKey").textContent = bpmKeyParts.length ? bpmKeyParts.join(" · ") : "—";
-    $("mDuration").textContent = t.duration || "—";
-
-    const gBtn = $("modalGrailBtn");
-    if (isUnsurfaced(t)) {
-      gBtn.hidden = false;
-      gBtn.textContent = isUserGrail(t) ? `★ Grail (${t.grailCount || 1})` : `☆ Vote Grail (${t.grailCount || 0})`;
-    } else {
-      gBtn.hidden = true;
-    }
-
-    $("trackModal").showModal();
-  }
-
-  function openSongForm(track = null) {
-    $("dupWarnAdd").hidden = true;
-    $("editId").value = track ? track._id : "";
-    $("formModalTitle").textContent = track ? "Edit song" : "Add a song";
-    $("formSubmitBtn").textContent = track ? "Update song" : "Save song";
-    $("fTitle").value = track ? track.title : "";
-    $("fAlias").value = track && track.alias !== "N/A" ? track.alias : "";
-    $("fFeatures").value = track ? (track.features || "Solo") : "";
-    $("fEra").value = track ? track.era : "JW3";
-    $("fStatus").value = track ? track.status : "Snippet";
-    $("fProducers").value = track ? track.producers : "";
-    $("fEngineer").value = track ? (track.engineer || "") : "";
-    $("fLocation").value = track ? (track.location || "") : "";
-    $("fSession").value = track ? (track.session || "") : "";
-    $("fRecDate").value = track ? (track.recordedDate || "") : "";
-    $("fPreviewed").value = track ? (track.firstPreviewed || "") : "";
-    $("fSurfaced").value = track ? (track.surfacedDate || "") : "";
-    $("fTakes").value = track ? (track.takesCount || "") : "";
-    $("fCert").value = track ? (track.certification || "None") : "None";
-    $("fBpm").value = track && track.bpm ? track.bpm : "";
-    $("fKey").value = track ? (track.musicalKey || "") : "";
-    $("fDuration").value = track ? (track.duration || "") : "";
-    $("fYear").value = track ? track.year : 2019;
-    $("fCoverArt").value = track ? (track.coverArt || "") : "";
-    $("fSpotify").value = track ? (track.spotifyUrl || "") : "";
-    $("fApple").value = track ? (track.appleMusicUrl || "") : "";
-    $("fYoutube").value = track ? (track.youtubeUrl || "") : "";
-    $("fInstrumental").value = track ? (track.instrumentalUrl || "") : "";
-    $("fOpenVerse").checked = Boolean(track && track.openVerse);
-    $("fNotes").value = track ? track.notes : "";
-    $("addModal").showModal();
-  }
-
-  function renderAchievementBadges() {
-    const unlockedSet = new Set(currentUser?.unlockedBadges || ["Newcomer", "Supporter"]);
-    const pMap = currentUser?.progressMap || {};
-
-    $("achGrid").innerHTML = ACHIEVEMENTS.map((ach) => {
-      const isUnlocked = unlockedSet.has(ach.id);
-      const isEquipped = selectedBadge === ach.id;
-      const curVal = isUnlocked ? ach.target : (pMap[ach.id] || 0);
-      const pctBar = Math.min(100, Math.round((curVal / ach.target) * 100));
-      const rarityPct = badgeRarity[ach.id] || 100;
-
-      return `
-        <button type="button" class="ach-card ${isUnlocked ? "unlocked" : "locked"} ${isEquipped ? "equipped" : ""}" data-ach="${esc(ach.id)}" data-tip="${esc(ach.desc)}" ${isUnlocked ? "" : "disabled"}>
-          <div class="ach-top">
-            <span>${isUnlocked ? "★" : "🔒"} ${esc(ach.id)}</span>
-            <span class="ach-rarity">${rarityPct}% have</span>
-          </div>
-          <span class="ach-desc">${esc(ach.desc)}</span>
-          <div class="prog-track"><div class="prog-fill" style="width:${pctBar}%"></div></div>
-        </button>`;
-    }).join("");
-  }
-
-  function openProfileSettings() {
-    if (!currentUser) return $("authModal").showModal();
-    $("profUser").value = currentUser.username;
-    $("profBio").value = currentUser.bio || "";
-    $("profFavEra").value = currentUser.favoriteEra || "JW3";
-    $("profPrivate").checked = Boolean(currentUser.isPrivate);
-    $("profPass").value = "";
-
-    const lvlInfo = currentUser.levelInfo || { level: 1, currentLevelXp: 0, nextLevelXp: 100 };
-    $("profLvlLabel").textContent = `Level ${lvlInfo.level} Collector`;
-    $("profXpLabel").textContent = `${lvlInfo.currentLevelXp} / ${lvlInfo.nextLevelXp} XP`;
-    $("profLvlBar").style.width = `${lvlInfo.currentLevelXp}%`;
-
-    const songOpts = [`<option value="">None selected</option>`];
-    Array.from(allCache.values())
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .forEach((t) => {
-        songOpts.push(`<option value="${esc(t._id)}">${esc(t.title)} (${esc(t.era)})</option>`);
-      });
-    $("profFavSong").innerHTML = songOpts.join("");
-    $("profFavSong").value = currentUser.favoriteSongId || "";
-
-    selectedAccent = currentUser.accent || "#a78bfa";
-    selectedBadge = currentUser.badge || "Newcomer";
-    document.querySelectorAll(".swatch").forEach((s) => {
-      s.classList.toggle("active", s.dataset.color === selectedAccent);
+  function switchView(view) {
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.view === view));
     });
-    renderAchievementBadges();
-    $("profileModal").showModal();
+
+    if (view === "credits") {
+      $("crumb").textContent = "Credits";
+      $("viewTitle").textContent = "Credits";
+      $("viewSub").textContent = "Created and curated by winter · Powered by MongoDB & Render.";
+    } else {
+      $("crumb").textContent = "Tracker";
+      $("viewTitle").textContent = "Tracker";
+      $("viewSub").textContent = "Clean foundation ready — tell me what we're building next inside the Tracker.";
+    }
+
+    if (isMobile()) document.body.classList.remove("mobile-open");
   }
 
-  function openAlertsSheet() {
-    const alerts = currentUser?.alerts || [];
-    $("alertsList").innerHTML = alerts.map((a) => `
-      <div class="admin-item">
-        <div class="admin-item-info">
-          <div class="admin-item-title">${esc(a.title)}</div>
-          <div class="admin-item-sub">${esc(a.era)} · Updated to ${esc(a.newStatus)} (${esc(a.date)})</div>
-        </div>
-      </div>`).join("") || `<div class="empty-state">${SVG_EMPTY}<strong>No new Grail alerts</strong></div>`;
-    $("alertsModal").showModal();
-  }
+  // Single delegated listener (zero per-element memory leaks)
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#toggleNavBtn")) return toggleNav();
+    if (e.target.id === "backdrop") return document.body.classList.remove("mobile-open");
 
-  async function clearAlerts() {
-    const res = await fetch("/api/users/alerts/clear", {
-      method: "POST",
-      headers: authHeaders(),
-    });
-    if (res.ok && currentUser) {
-      currentUser.alerts = [];
-      syncUserUI();
-      $("alertsModal").close();
-    }
-  }
-
-  function syncEraButtonsUI() {
-    $("eras").querySelectorAll("button").forEach((btn) => {
-      const val = btn.dataset.era;
-      if (val === "ALL") {
-        btn.setAttribute("aria-pressed", selectedEras.size === 0);
-      } else {
-        btn.setAttribute("aria-pressed", selectedEras.has(val));
-      }
-    });
-  }
-
-  function clearAllFilters() {
-    nav = "ALL";
-    selectedEras.clear();
-    $("q").value = "";
-    press("tabs", document.querySelector('[data-nav="ALL"]'));
-    syncEraButtonsUI();
-    $("crumb").textContent = "All songs";
-    $("heading").textContent = "All songs";
-    $("subheading").textContent = "Complete Juice WRLD catalog with studio locations, engineers, BPM, keys, and official links.";
-    loadList();
-  }
-
-  function press(group, button) {
-    $(group).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === button));
-  }
-
-  async function send(url, options) {
-    try {
-      const res = await fetch(url, options);
-      if (res.status === 401) {
-        if (isAdmin) {
-          sessionStorage.removeItem("admin_pin");
-          syncRoleUI();
-        }
-        $("adminModal").close();
-        alert("Session expired or unauthorized.");
-      } else if (!res.ok) {
-        alert(`Action failed (error ${res.status}).`);
-      }
-      return res.ok;
-    } catch {
-      alert("Couldn't reach the server.");
-      return false;
-    }
-  }
-
-  function toggleSidebar() {
-    const collapsed = document.body.classList.toggle("nav-collapsed");
-    localStorage.setItem("nav_collapsed", collapsed ? "1" : "0");
-  }
-
-  function copyShareLink(username) {
-    const link = `${window.location.origin}/u/${encodeURIComponent(username)}`;
-    navigator.clipboard?.writeText(link);
-    alert(`Copied profile link:\n${link}`);
-  }
-
-  window.addEventListener("scroll", () => {
-    $("jumpTopBtn").classList.toggle("visible", window.scrollY > 360);
-  }, { passive: true });
-
-  $("jumpTopBtn").addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  // Delegated click handler
-  document.addEventListener("click", async (e) => {
-    if (e.target.tagName === "DIALOG") return e.target.close();
-    if (e.target.closest("[data-close]")) return e.target.closest("dialog").close();
-
-    if (e.target.closest("#toggleSidebarBtn")) return toggleSidebar();
-    if (e.target.closest("#clearFiltersBtn")) return clearAllFilters();
-
-    // Tracker Sidenav Dropdown Toggle
-    if (e.target.closest("#trackerDropBtn")) {
-      const btn = $("trackerDropBtn");
-      const list = $("tabs");
-      const expanded = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", String(!expanded));
-      list.hidden = expanded;
-      return;
-    }
-
-    // Credits Sidenav Button
-    if (e.target.closest("#creditsNavBtn")) return openCreditsView();
-    if (e.target.closest("#viewWinterCreditBtn")) return openPublicProfile("winter", true);
-
-    if (e.target.closest("#backToVaultBtn")) {
-      showVaultMain(true);
-      press("tabs", document.querySelector(`[data-nav="${nav}"]`) || document.querySelector('[data-nav="ALL"]'));
-      $("crumb").textContent = $("heading").textContent;
-      return;
-    }
-
-    if (e.target.closest("#openAuthBtn")) return $("authModal").showModal();
-    if (e.target.closest("#openProfileBtn")) return openProfileSettings();
-    if (e.target.closest("#sidenavPublicBtn") && currentUser) {
-      return openPublicProfile(currentUser.username, true);
-    }
-    if (e.target.closest("#mobileAuthBtn")) {
-      return currentUser ? openProfileSettings() : $("authModal").showModal();
-    }
-
-    // Editor Panel Trigger (visible only when granted Editor role)
-    if (e.target.closest("#editorTrigger") && canEdit()) {
-      renderAdminList();
-      $("adminModal").showModal();
-      return;
-    }
-
-    // Follow / Unfollow button on Public Profile
-    const followBtn = e.target.closest("#followToggleBtn");
-    if (followBtn) {
-      if (!currentUser) return $("authModal").showModal();
-      const targetUser = followBtn.dataset.user;
-      const res = await fetch(`/api/users/follow/${encodeURIComponent(targetUser)}`, {
-        method: "POST",
-        headers: authHeaders(),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        currentUser = data.user;
-        syncUserUI();
-        openPublicProfile(targetUser, false);
-      }
-      return;
-    }
-
-    const achBtn = e.target.closest("[data-ach]");
-    if (achBtn && !achBtn.disabled) {
-      selectedBadge = achBtn.dataset.ach;
-      renderAchievementBadges();
-      return;
-    }
-
-    if (e.target.closest("#viewMyPublicBtn") && currentUser) {
-      $("profileModal").close();
-      return openPublicProfile(currentUser.username, true);
-    }
-    if (e.target.closest("#copyProfileUrlBtn") && currentUser) {
-      return copyShareLink(currentUser.username);
-    }
-    const directCopy = e.target.closest("#copyPublicDirectBtn");
-    if (directCopy) {
-      return copyShareLink(directCopy.dataset.user);
-    }
-
-    const swatch = e.target.closest(".swatch");
-    if (swatch) {
-      selectedAccent = swatch.dataset.color;
-      document.querySelectorAll(".swatch").forEach((s) => s.classList.toggle("active", s === swatch));
-      return;
-    }
-
-    if (e.target.closest("#alertsNavBtn") || e.target.closest("#viewAlertsBtn")) return openAlertsSheet();
-    if (e.target.closest("#dismissAlertsBtn") || e.target.closest("#clearAlertsModalBtn")) return clearAlerts();
-
-    if (e.target.id === "logoutBtn") {
-      await fetch("/api/auth/logout", { method: "POST", headers: authHeaders() });
-      localStorage.removeItem("vault_token");
-      currentUser = null;
-      $("profileModal").close();
-      reload();
-      return;
-    }
-
-    const authtab = e.target.closest("[data-authtab]");
-    if (authtab) {
-      press("authTabs", authtab);
-      authMode = authtab.dataset.authtab;
-      const isLogin = authMode === "login";
-      $("authTitle").textContent = isLogin ? "Sign in" : "Create account";
-      $("authSubmitBtn").textContent = isLogin ? "Sign in" : "Create account";
-      return;
-    }
-
-    const grailBtn = e.target.closest("[data-grail]");
-    if (grailBtn) return toggleGrail(grailBtn.dataset.grail);
-
-    const adminAction = e.target.closest("[data-action]");
-    if (adminAction) {
-      const id = adminAction.closest("[data-aid]")?.dataset.aid;
-      const track = allCache.get(id);
-      if (!track) return;
-
-      if (adminAction.dataset.action === "edit") {
-        $("adminModal").close();
-        openSongForm(track);
-      } else if (adminAction.dataset.action === "delete" && isAdmin) {
-        if (!confirm(`Delete "${track.title}"?`)) return;
-        if (await send(`/api/tracks/${id}`, { method: "DELETE", headers: writeHeaders() })) reload();
-      }
-      return;
-    }
-
-    const atab = e.target.closest("[data-atab]");
-    if (atab) {
-      press("adminTabs", atab);
-      const tabKey = atab.dataset.atab;
-      $("adminPaneManage").hidden = tabKey !== "manage";
-      $("adminPaneAdd").hidden = tabKey !== "quickadd";
-      $("adminPaneStaff").hidden = tabKey !== "staff";
-      return;
-    }
-
-    const item = e.target.closest("[data-id]");
-    if (item) return openTrack(item.dataset.id);
-
-    const tab = e.target.closest("[data-nav]");
-    if (tab) {
-      showVaultMain(true);
-      nav = tab.dataset.nav;
-      press("tabs", tab);
-      const titles = {
-        ALL: ["All songs", "Complete Juice WRLD catalog with studio locations, engineers, BPM, keys, and official links."],
-        LEADERBOARD: ["Grail Leaderboard", "Most-wanted unsurfaced songs ranked by community Grail votes."],
-        Released: ["Discography", "Officially released Juice WRLD tracks."],
-        Obtained: ["Obtained", "Tracks that have surfaced in full."],
-        Snippet: ["Snippets", "Unsurfaced studio and livestream snippets."],
-        Unsurfaced: ["Unsurfaced", "Confirmed unheard or vaulted songs."],
-        GRAILS: ["My Grails", "Your personal favorited unsurfaced songs (alerts you when they surface)."],
-      };
-      const [h, sub] = titles[nav] || titles.ALL;
-      $("crumb").textContent = h;
-      $("heading").textContent = h;
-      $("subheading").textContent = sub;
-      return loadList();
-    }
-
-    const chip = e.target.closest("[data-era]");
-    if (chip) {
-      const val = chip.dataset.era;
-      if (val === "ALL") {
-        selectedEras.clear();
-      } else {
-        if (selectedEras.has(val)) selectedEras.delete(val);
-        else selectedEras.add(val);
-      }
-      syncEraButtonsUI();
-      loadList();
-    }
+    const navBtn = e.target.closest("[data-view]");
+    if (navBtn) return switchView(navBtn.dataset.view);
   });
 
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      $("q").focus();
-    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
       e.preventDefault();
-      toggleSidebar();
+      toggleNav();
+    }
+    if (e.key === "Escape") {
+      document.body.classList.remove("mobile-open");
     }
   });
 
-  window.addEventListener("popstate", () => {
-    const u = getRequestedProfileUser();
-    if (u) openPublicProfile(u, false);
-    else showVaultMain(false);
-  });
-
-  $("authForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const endpoint = authMode === "login" ? "/api/auth/login" : "/api/auth/signup";
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: $("authUser").value,
-        password: $("authPass").value,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) return alert(data.error || "Authentication failed.");
-
-    localStorage.setItem("vault_token", data.token);
-    currentUser = data.user;
-    e.target.reset();
-    $("authModal").close();
-    reload();
-  });
-
-  $("profileForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const res = await fetch("/api/users/profile", {
-      method: "PUT",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        username: $("profUser").value,
-        badge: selectedBadge,
-        favoriteEra: $("profFavEra").value,
-        favoriteSongId: $("profFavSong").value,
-        isPrivate: $("profPrivate").checked,
-        bio: $("profBio").value,
-        accent: selectedAccent,
-        newPassword: $("profPass").value,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) return alert(data.error || "Failed to save profile.");
-
-    currentUser = data.user;
-    syncUserUI();
-    $("profileModal").close();
-  });
-
-  $("editorRoleForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const username = $("editorUsernameInput").value.trim();
-    const res = await fetch("/api/admin/users/editor", {
-      method: "POST",
-      headers: writeHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ username }),
-    });
-    const data = await res.json();
-    if (!res.ok) return alert(data.error || "Failed to update editor role.");
-    alert(`${data.username} ${data.isEditor ? "now has Editor Panel access!" : "had Editor access removed."}`);
-    e.target.reset();
-  });
-
-  $("verifyUserForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const username = $("verifyUsernameInput").value.trim();
-    const res = await fetch("/api/admin/users/verify", {
-      method: "POST",
-      headers: writeHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ username }),
-    });
-    const data = await res.json();
-    if (!res.ok) return alert(data.error || "Failed to verify user.");
-    alert(`${data.username} is now ${data.isVerified ? "a Verified Archivist ✓" : "unverified"}.`);
-    e.target.reset();
-  });
-
-  $("modalGrailBtn").addEventListener("click", () => {
-    if (selected) toggleGrail(selected);
-  });
-
-  $("adminTrigger").addEventListener("click", () => {
-    if (isAdmin) {
-      renderAdminList();
-      $("adminModal").showModal();
-    } else {
-      $("pinInput").value = "";
-      $("loginModal").showModal();
-    }
-  });
-
-  $("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const pin = $("pinInput").value.trim();
-    const res = await fetch("/api/admin/verify", {
-      method: "POST",
-      headers: { "x-admin-pin": pin },
-    });
-    if (!res.ok) return alert("Wrong Admin PIN.");
-
-    sessionStorage.setItem("admin_pin", pin);
-    syncRoleUI();
-    $("loginModal").close();
-    renderAdminList();
-    $("adminModal").showModal();
-  });
-
-  $("lockAdminBtn").addEventListener("click", () => {
-    sessionStorage.removeItem("admin_pin");
-    syncRoleUI();
-    $("adminModal").close();
-  });
-
-  $("editFromViewBtn").addEventListener("click", () => {
-    const track = allCache.get(selected) || shown.get(selected);
-    $("trackModal").close();
-    if (track) openSongForm(track);
-  });
-
-  $("deleteBtn").addEventListener("click", async () => {
-    if (!selected || !isAdmin || !confirm("Delete this song?")) return;
-    if (await send(`/api/tracks/${selected}`, { method: "DELETE", headers: writeHeaders() })) {
-      $("trackModal").close();
-      reload();
-    }
-  });
-
-  $("addForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const payload = Object.fromEntries(fd);
-    payload.openVerse = $("fOpenVerse").checked;
-    const editId = payload.id;
-    delete payload.id;
-
-    const url = editId ? `/api/tracks/${editId}` : "/api/tracks";
-    const method = editId ? "PUT" : "POST";
-
-    if (await send(url, { method, headers: writeHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
-      e.target.reset();
-      $("dupWarnAdd").hidden = true;
-      $("addModal").close();
-      reload();
-    }
-  });
-
-  $("adminQuickForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const payload = Object.fromEntries(new FormData(e.target));
-    if (await send("/api/tracks", { method: "POST", headers: writeHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(payload) })) {
-      e.target.reset();
-      $("dupWarnQuick").hidden = true;
-      press("adminTabs", document.querySelector('[data-atab="manage"]'));
-      $("adminPaneManage").hidden = false;
-      $("adminPaneAdd").hidden = true;
-      $("adminPaneStaff").hidden = true;
-      reload();
-    }
-  });
-
-  $("fTitle").addEventListener("input", (e) => {
-    checkDuplicateTitle(e.target.value, $("dupWarnAdd"), $("editId").value);
-  });
-  $("qTitleInput").addEventListener("input", (e) => {
-    checkDuplicateTitle(e.target.value, $("dupWarnQuick"));
-  });
-
-  $("openAdd").addEventListener("click", () => openSongForm(null));
-  $("q").addEventListener("input", () => {
-    if (!$("publicProfileMain").hidden) showVaultMain(true);
-    clearTimeout(timer);
-    timer = setTimeout(loadList, 140);
-  });
-  $("adminSearch").addEventListener("input", renderAdminList);
-
-  syncRoleUI();
-  initSession().then(() => {
-    reload();
-    const requestedProfile = getRequestedProfileUser();
-    if (requestedProfile) openPublicProfile(requestedProfile, false);
-  });
+  // Fetch initial track count for the sidenav badge
+  fetch("/api/nav-stats")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && typeof data.totalTracks === "number") {
+        $("trackerCount").textContent = data.totalTracks;
+      }
+    })
+    .catch(() => {});
 })();
 </script>
 </body>
